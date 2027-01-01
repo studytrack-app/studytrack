@@ -74,6 +74,15 @@ header h1{font-size:25px;letter-spacing:-1px}header p{color:var(--muted);font-si
 
 /* Safari date input and responsive form sizing */
 .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));align-items:end;gap:12px}.row>div{min-width:0;max-width:100%}.row input,.row select,.row textarea{display:block;min-width:0;max-width:100%;width:100%;box-sizing:border-box}input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;text-align:left}input[type=date]::-webkit-date-and-time-value{text-align:left;min-width:0}#mock .row{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:480px){#mock .row{grid-template-columns:minmax(0,1fr)}}
+
+/* Ver.4 private study circles */
+.invite-box{display:flex;align-items:center;flex-wrap:wrap;gap:8px;background:var(--soft);padding:12px;border-radius:10px;margin-top:12px;min-width:0}
+.invite-box code{overflow-wrap:anywhere;word-break:break-all;flex:1;min-width:0;color:var(--ink)}
+.member-line{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 0;border-top:1px solid var(--border)}
+#socialBody .section-title{flex-wrap:wrap;overflow-wrap:anywhere}
+#socialBody .card{overflow-wrap:anywhere}
+#socialBody button.secondary{max-width:100%;white-space:normal}
+#socialStatus{margin:0 0 14px}
 </style></head><body>
 <div id="loginGate"><div class="gate-card">
 <div class="gate-brand">📘 StudyTrack</div><p class="gate-sub">毎日の積み重ねを、志望校合格につなげよう。</p>
@@ -85,7 +94,7 @@ header h1{font-size:25px;letter-spacing:-1px}header p{color:var(--muted);font-si
 <button type="button" class="primary" id="gateSubmit">ログイン</button>
 <p class="notice" id="gateStatus" role="status">ログイン状態を確認しています…</p><button class="secondary" id="gateTheme" type="button">ダークモード</button>
 </div></div>
-<header><div><h1><span class="brand-mark">S</span>StudyTrack <span class="pill-label">3.1</span></h1><p>学習の記録・計画・復習</p></div><button class="secondary" id="themeToggle" type="button">ダークモード</button></header>
+<header><div><h1><span class="brand-mark">S</span>StudyTrack <span class="pill-label">4.0</span></h1><p>学習の記録・計画・復習</p></div><button class="secondary" id="themeToggle" type="button">ダークモード</button></header>
 <main class="wrap">
 <div class="card" id="cloudCard">
   <h2>☁️ クラウド同期</h2>
@@ -104,7 +113,7 @@ header h1{font-size:25px;letter-spacing:-1px}header p{color:var(--muted);font-si
   <button id="legacyHint" class="secondary" hidden>以前の端末記録を復元</button><p class="notice" id="syncStatus" role="status">未ログインです。今の記録はこの端末に保存されています。</p>
 </div>
 
-<nav class="tabs"><button class="active" data-tab="home">ホーム</button><button data-tab="study">勉強記録</button><button data-tab="mock">模試記録</button><button data-tab="plan">学習計画</button><button data-tab="words">暗記カード</button><button data-tab="review">復習管理</button><button data-tab="goal">志望校・入試</button><button data-tab="stats">分析・グラフ</button><button data-tab="backup">データ管理</button></nav>
+<nav class="tabs"><button class="active" data-tab="home">ホーム</button><button data-tab="study">勉強記録</button><button data-tab="mock">模試記録</button><button data-tab="plan">学習計画</button><button data-tab="words">暗記カード</button><button data-tab="review">復習管理</button><button data-tab="goal">志望校・入試</button><button data-tab="stats">分析・グラフ</button><button data-tab="social">フレンド</button><button data-tab="backup">データ管理</button></nav>
 <section id="home" class="panel active"><div class="card hero"><div><div class="muted">入試カウントダウン</div><h2 id="countdownName">試験日を登録しよう</h2><p id="countdownDate"></p><button class="secondary" id="jumpExam">試験日程を管理</button></div><div class="hero-side"><div class="muted">次の試験まで</div><div class="metric" id="countdownDays">—</div></div></div><div class="grid"><div class="card"><div class="muted">未完了の計画</div><div class="metric" id="homeTaskCount">0件</div><button class="secondary" id="jumpPlan">計画を開く</button></div><div class="card"><div class="muted">今日の復習</div><div class="metric" id="homeReviewCount">0件</div><button class="secondary" id="jumpReview">復習を開く</button></div><div class="card"><div class="muted">今日の勉強時間</div><div class="metric" id="todayTotal">0分</div></div><div class="card"><div class="muted">今週の勉強時間</div><div class="metric" id="weekTotal">0時間</div></div><div class="card"><div class="muted">今月の勉強時間</div><div class="metric" id="monthTotal">0時間</div></div><div class="card"><div class="muted">記録した日数</div><div class="metric" id="daysTotal">0日</div></div><div class="card"><div class="muted">連続記録日数</div><div class="metric" id="streakTotal">0日</div></div></div><div class="card"><h3>今日の目標</h3><div class="row"><div><label for="dailyTarget">目標勉強時間（分）</label><input id="dailyTarget" type="number" min="1" max="1440" step="1"></div><div><button class="primary" id="saveDailyTarget">目標を保存</button></div></div><div id="dailyProgress" class="muted" style="margin-top:12px">目標を設定すると進捗が表示されます。</div><div class="bar"><span id="dailyProgressBar" style="width:0%"></span></div></div><div class="card"><h3>最近の勉強記録</h3><div id="recent"></div></div><div class="card"><h3>志望校</h3><div id="homeGoals"></div></div></section>
 <section id="study" class="panel"><div class="card"><h2>勉強タイマー</h2><div class="metric" id="timerDisplay">00:00:00</div><p class="muted" id="timerState">停止中</p><button class="primary" id="timerStart">開始</button><button class="secondary" id="timerPause">一時停止</button><button class="secondary" id="timerReset">リセット</button><button class="secondary" id="timerSave">時間を記録に追加</button></div><div class="card"><h2>勉強時間を記録</h2><div class="row"><div><label>日付</label><input id="studyDate" type="date"></div><div><label>科目</label><select id="subject"><option>英語</option><option>数学</option><option>国語</option><option>日本史</option><option>世界史</option><option>政治・経済</option><option>理科</option><option>情報</option><option>その他</option></select></div><div><label>勉強時間（分）</label><input id="minutes" type="number" min="1" placeholder="例：60"></div></div><label>内容・メモ（任意）</label><input id="memo" placeholder="例：英単語・長文読解"><button class="primary" id="addStudy">記録する</button></div><div class="card"><h3>記録一覧</h3><div id="studyList"></div></div></section>
 <section id="mock" class="panel"><div class="card"><h2>模試の結果を記録</h2><label>模試名</label><input id="mockName" placeholder="例：全統共通テスト模試"><div class="row"><div><label>受験日</label><input id="mockDate" type="date"></div><div><label>得点</label><input id="mockScore" type="number" min="0" placeholder="650"></div><div><label>満点</label><input id="mockMax" type="number" min="1" placeholder="1000"></div><div><label>偏差値（任意）</label><input id="mockDev" type="number" step="0.1" placeholder="55.2"></div></div><button class="primary" id="addMock">模試を保存</button></div><div class="card"><h3>模試履歴</h3><div id="mockList"></div></div></section>
@@ -113,6 +122,7 @@ header h1{font-size:25px;letter-spacing:-1px}header p{color:var(--muted);font-si
 <section class="panel" id="words"><p class="muted">端末内保存 · データ管理からバックアップできます</p><div class="card"><div class="section-title"><h2>今日の暗記</h2><span class="pill-label" id="flashCount">0枚</span></div><label for="flashFilter">出題範囲</label><select id="flashFilter"><option value="all">すべて</option><option>英単語</option><option>古文単語</option><option>その他</option></select><div class="flash-card"><strong id="flashFront"></strong><p id="flashBack"></p></div><div class="flash-actions"><button id="flashReveal" class="primary">答えを見る</button><button id="flashAgain" class="secondary" hidden>もう一度（明日）</button><button id="flashGood" class="primary" hidden>覚えた</button></div><p class="muted">正解が続くほど、次の復習間隔が長くなります。</p></div><div class="card"><h3>カードを追加</h3><label for="wordKind">種類</label><select id="wordKind"><option>英単語</option><option>古文単語</option><option>その他</option></select><label for="wordFront">問題・単語</label><input id="wordFront"><label for="wordBack">答え・意味</label><input id="wordBack"><button class="primary" id="addCard">追加</button><div id="wordList"></div></div></section>
 <section class="panel" id="review"><p class="muted">端末内保存 · データ管理からバックアップできます</p><div class="card"><h2>間違えた問題の復習</h2><label for="reviewTitle">問題名</label><input id="reviewTitle" placeholder="例：数学 問題集 p.52"><div class="row"><div><label for="reviewSubject">科目</label><select id="reviewSubject"><option>英語</option><option>数学</option><option>国語</option><option>日本史</option><option>世界史</option><option>政治・経済</option><option>理科</option><option>情報</option><option>その他</option></select></div><div><label for="reviewDue">復習日</label><input id="reviewDue" type="date"></div></div><label for="reviewNote">間違えた理由・解き方</label><textarea id="reviewNote"></textarea><button class="primary" id="addReview">復習リストに追加</button></div><div class="card"><h3>復習リスト</h3><div id="reviewList"></div></div></section>
 <section id="stats" class="panel"><div class="card"><h2>勉強時間の推移</h2><div class="row"><div><label>集計期間</label><select id="chartPeriod"><option value="7">直近7日間</option><option value="30">直近30日間</option></select></div></div><canvas id="chart" width="900" height="300"></canvas><div class="muted">日ごとの勉強時間（分）</div></div><div class="card"><h3>科目別の合計時間</h3><div id="subjectStats"></div></div><div class="card"><h3>科目別の週間目標</h3><div class="row"><div><label for="subjectGoalName">科目</label><select id="subjectGoalName"><option>英語</option><option>数学</option><option>国語</option><option>日本史</option><option>世界史</option><option>政治・経済</option><option>理科</option><option>情報</option><option>その他</option></select></div><div><label for="subjectGoalMinutes">目標（分／週）</label><input id="subjectGoalMinutes" type="number" min="1" placeholder="例：600"></div></div><button class="primary" id="saveSubjectGoal">科目目標を保存</button><div id="subjectGoalsView"></div></div><div class="card"><h3>模試の推移・分析</h3><div id="mockSummary" class="muted"></div><div id="mockGraph"></div><div id="mockStats"></div></div></section>
+<section id="social" class="panel"><div class="card"><div class="section-title"><h2>フレンドと勉強</h2><button class="secondary" id="socialRefresh" type="button">更新</button></div><p class="muted">知っている友達と学習を応援し合う場所。休憩や睡眠も大切にしましょう。</p><label for="socialPeriod">比較期間（日本時間）</label><select id="socialPeriod"><option value="1">今日</option><option value="7" selected>直近7日間</option><option value="30">直近30日間</option></select></div><p class="notice" role="status" id="socialStatus">接続を確認しています…</p><div id="socialBody"></div></section>
 <section id="backup" class="panel"><div class="card"><h2>データのバックアップ</h2><p>ログイン中の記録はクラウドにも同期されます。念のため、端末を変える前や大きな変更の前にはバックアップを保存しておくと安心です。</p><button class="primary" id="exportData">バックアップをダウンロード</button><p class="muted">バックアップには勉強・模試・志望校・目標設定と追加機能の記録を含みます。本人のファイルだけを読み込んでください。</p><button class="secondary" id="legacyImport" hidden>以前の端末内記録を復元</button><label>バックアップファイルを読み込む</label><input type="file" id="importFile" accept="application/json"><p class="notice">勉強記録・模試結果・志望校はクラウド同期されます。学習計画・暗記カード・復習・試験日程・目標設定・タイマーはこの端末のアカウント別保存です。端末変更時はバックアップをご利用ください。</p></div></section>
 </main><footer>StudyTrack · 学習記録アプリ</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -255,7 +265,7 @@ async function setSession(session){
   if(next&&next.id===cloudUser?.id){showCloudUser();return;}
   cloudUser=next; accountId=next?.id||null;sessionEpoch++;syncJob=null;lockSync(false);
   studies=load('stStudies');mocks=load('stMocks');goals=load('stGoals');
-  restoreTimer();resetExtraUI();
+  restoreTimer();resetExtraUI();socialReset();
   $('memo').value=$('minutes').value=$('mockName').value=$('mockScore').value=$('mockMax').value=$('mockDev').value=$('university').value=$('faculty').value=$('goalMemo').value='';
   $('gatePassword').value=$('authPassword').value='';$('studyDate').value=$('mockDate').value=today();
   $('signedInText').textContent='';render();updateLegacyButton();showCloudUser();
@@ -359,9 +369,89 @@ applyTheme(localStorage.getItem('studytrack:theme')||'system');
 resetExtraUI();
 
 render();renderExtras();
+/* StudyTrack social features: opt-in, server-authorized, no public profiles. */
+const social={data:null,days:7,busy:false,epoch:0};
+const fmtMinutes=n=>n==null?'非公開':Math.floor(Number(n)/60)+'時間'+(Number(n)%60)+'分';
+const socialText=(v,max)=>String(v??'').trim().slice(0,max);
+function socialReset(){
+ social.epoch++;social.data=null;social.busy=false;social.days=7;
+ if($('socialPeriod'))$('socialPeriod').value='7';
+ if($('socialBody'))$('socialBody').innerHTML='';
+ if($('socialStatus'))$('socialStatus').textContent='フレンドを開いて接続を確認してください。';
+}
+function socialStatus(t){$('socialStatus').textContent=t}
+function socialLock(on){social.busy=on;$('socialRefresh').disabled=on;$('socialBody').inert=on;$('socialPeriod').disabled=on}
+function socialButton(action,id,label,disabled=false){return '<button type="button" class="secondary" data-social="'+esc(action)+'" data-id="'+esc(id||'')+'" '+(disabled?'disabled':'')+'>'+esc(label)+'</button>'}
+function inviteBox(token){return token?'<div class="invite-box"><code>'+esc(token)+'</code>'+socialButton('copy',token,'コピー')+'</div><p class="muted">知っている友達にだけ渡してください。1回限り・24時間有効です。</p>':''}
+function renderSocial(){
+ const d=social.data;if(!d)return;
+ const p=d.profile;
+ const intro='<div class="card"><h2>共有設定</h2><p class="muted">ニックネームは本名・学校名・連絡先などを含めないでください。勉強時間の共有は初期設定ではオフです。模試・志望校・メモ・メールアドレスは公開されません。</p><label for="socialNick">ニックネーム</label><input id="socialNick" maxlength="24" value="'+esc(p?.nickname||'')+'" placeholder="例：ことり"><label for="socialSharing">勉強時間の公開範囲</label><select id="socialSharing">'+[['none','非公開'],['friends','承認したフレンドのみ'],['groups','承認済みグループの共同合計のみ'],['both','フレンドとグループ']].map(([v,l])=>'<option value="'+v+'" '+((p?.sharing||'none')===v?'selected':'')+'>'+l+'</option>').join('')+'</select>'+socialButton('profile','','設定を保存')+'</div>';
+ if(!p){$('socialBody').innerHTML=intro+'<div class="notice">設定を保存すると、招待コードとグループを利用できます。</div>';return;}
+ const friends=Array.isArray(d.friends)?d.friends:[];
+ const groups=Array.isArray(d.groups)?d.groups:[];
+ const accepted=friends.filter(f=>f.accepted),max=Math.max(1,Number(d.own_minutes)||0,...accepted.map(x=>Number(x.minutes)||0));
+ const bar=n=>n==null?'':'<div class="bar"><span style="width:'+Math.max(0,Math.min(100,Number(n)/max*100))+'%"></span></div>';
+ const friendRows=friends.map(f=>'<div class="item"><div class="section-title"><b>'+esc(f.nickname)+'</b><span class="pill-label">'+(f.accepted?'承認済み':f.incoming?'承認待ち':'申請中')+'</span></div>'+
+   (f.accepted?'<p>'+esc(fmtMinutes(f.minutes))+'</p>'+bar(f.minutes)+(f.received?'<p class="muted">今日の応援が届いています</p>':'')+socialButton('cheer',f.id,f.cheered?'応援済み':'応援する',f.cheered):f.incoming?socialButton('friend_accept',f.id,'承認する'):'')+
+   socialButton('friend_remove',f.id,f.accepted?'フレンド解除':f.incoming?'拒否する':'申請を取り消す')+'</div>').join('');
+ const groupRows=groups.map(g=>{
+   let content='<div class="item"><div class="section-title"><b>'+esc(g.name)+'</b><span class="pill-label">'+(g.owner?'管理者':g.accepted?'参加中':'承認待ち')+'</span></div>';
+   if(g.accepted){const pct=Math.min(100,Math.max(0,Number(g.total)/Math.max(1,Number(g.target))*100));content+='<p class="muted">直近7日間の共同目標 · '+esc(g.member_count)+'人参加</p><p><b>'+esc(fmtMinutes(g.total))+'</b> / '+esc(fmtMinutes(g.target))+'</p><div class="bar"><span style="width:'+pct+'%"></span></div>';}
+   if(g.owner){content+=socialButton('group_invite',g.id,'グループ招待コード作成')+inviteBox(g.invite)+socialButton('group_target',g.id,'共同目標を変更');for(const m of g.members||[]){if(m.self)continue;content+='<div class="member-line"><span>'+esc(m.nickname)+' · '+(m.accepted?'参加中':'承認待ち')+'</span>'+(!m.accepted?socialButton('member_accept',m.id,'承認'):'')+socialButton('member_remove',m.id,m.accepted?'解除':'拒否')+'</div>'}content+=socialButton('group_delete',g.id,'グループを解散')}
+   else content+=socialButton('group_leave',g.id,g.accepted?'グループを退出':'申請を取り消す');
+   return content+'</div>'
+ }).join('');
+ $('socialBody').innerHTML='<div class="card"><h2>勉強時間の比較</h2><p class="muted">期間内の合計だけを表示します。順位はつけず、自分のペースで学習しましょう。</p><div class="item"><div class="section-title"><b>自分</b><b>'+esc(fmtMinutes(d.own_minutes))+'</b></div>'+bar(d.own_minutes)+'</div>'+(friendRows||'<p class="empty">友達を招待するとここに表示されます。</p>')+'</div>'+
+ '<div class="card"><h2>友達を招待</h2>'+socialButton('friend_invite','','招待コードを作成')+inviteBox(d.invite)+'<label for="socialCode">友達・グループからもらった招待コード</label><input id="socialCode" autocomplete="off" maxlength="36" placeholder="招待コードを貼り付け">'+socialButton('redeem','','参加申請')+'<p class="muted">申請後、招待した人の承認が必要です。</p></div>'+
+ '<div class="card"><h2>勉強グループ</h2><p class="muted">許可したメンバーの学習時間を集計します。メンバーの個別時間は表示しません。</p>'+groupRows+'<label for="groupName">グループ名</label><input id="groupName" maxlength="40" placeholder="例：受験勉強チーム"><label for="groupTarget">共同目標（直近7日間の合計・分）</label><input id="groupTarget" type="number" min="1" max="100000" step="1" placeholder="例：300">'+socialButton('group_create','','グループを作成')+'</div>'+intro;
+}
+async function socialRpc(action,data={}){
+ if(!accountId)throw Error('not signed in');
+ const epoch=sessionEpoch,owner=accountId;
+ const r=await cloud.rpc('studytrack_v4_action',{p_action:action,p_data:data});
+ if(epoch!==sessionEpoch||owner!==accountId)throw Error('session changed');
+ if(r.error)throw r.error;
+ return r.data;
+}
+function socialError(e){
+ if(['PGRST202','42883','404'].includes(String(e?.code)))return 'フレンド機能は準備中です。データベースの安全設定が完了すると利用できるようになります。';
+ if(e?.message==='session changed')return 'ログイン状態が変わりました。';
+ if(/invalid or expired|duplicate key|friend limit|group limit|not allowed|not found|profile required/.test(e?.message||''))return '操作できませんでした。招待コード、有効期限、承認状態、人数制限を確認してください。';
+ return '操作できませんでした。通信を確認してもう一度お試しください。';
+}
+async function socialRefresh(){
+ if(!accountId||social.busy)return;
+ const epoch=social.epoch;socialLock(true);socialStatus('接続を確認しています…');
+ try{const d=await socialRpc('state',{days:social.days});if(epoch!==social.epoch)return;social.data=d;renderSocial();socialStatus('接続完了 · 共有設定はいつでも変更できます。')}
+ catch(e){if(epoch===social.epoch){social.data=null;$('socialBody').innerHTML='';socialStatus(socialError(e))}}
+ finally{if(epoch===social.epoch)socialLock(false)}
+}
+async function socialAction(action,id){
+ if(!accountId||social.busy)return;
+ if(action==='copy'){try{await navigator.clipboard.writeText(id);socialStatus('招待コードをコピーしました。')}catch{socialStatus('コードを長押ししてコピーしてください。')}return}
+ let data={id};
+ if(action==='profile'){data={nickname:socialText($('socialNick').value,24),sharing:$('socialSharing').value};if(!data.nickname)return socialStatus('ニックネームを入力してください。')}
+ if(action==='redeem'){data={token:$('socialCode').value.trim()};if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(data.token))return socialStatus('招待コードを確認してください。')}
+ if(action==='group_create'){data={name:socialText($('groupName').value,40),target:Number($('groupTarget').value)};if(!data.name||!Number.isInteger(data.target)||data.target<1||data.target>100000)return socialStatus('グループ名と共同目標を確認してください。')}
+ if(action==='group_target'){const g=social.data?.groups.find(x=>x.id===id),v=prompt('共同目標（直近7日間の合計・分）',g?.target||'');if(v===null)return;data.target=Number(v);if(!Number.isInteger(data.target)||data.target<1||data.target>100000)return socialStatus('1〜100000分で入力してください。')}
+ if(['friend_remove','group_leave','group_delete','member_remove'].includes(action)&&!confirm('この関係・参加状態を解除しますか？'))return;
+ if(!['profile','redeem','friend_invite','friend_accept','friend_remove','cheer','group_create','group_invite','group_target','group_leave','group_delete','member_accept','member_remove'].includes(action))return;
+ const epoch=social.epoch;socialLock(true);socialStatus('処理しています…');
+ try{await socialRpc(action,data);if(epoch!==social.epoch)return;social.data=await socialRpc('state',{days:social.days});if(epoch!==social.epoch)return;renderSocial();socialStatus(action==='redeem'?'参加申請を送りました。承認をお待ちください。':'保存しました。')}
+ catch(e){if(epoch===social.epoch)socialStatus(socialError(e))}
+ finally{if(epoch===social.epoch)socialLock(false)}
+}
+$('socialRefresh').onclick=socialRefresh;
+$('socialPeriod').onchange=()=>{social.days=Number($('socialPeriod').value);socialRefresh()};
+$('socialBody').addEventListener('click',e=>{const b=e.target.closest('button[data-social]');if(b)socialAction(b.dataset.social,b.dataset.id)});
+document.querySelector('[data-tab="social"]').addEventListener('click',socialRefresh);
+
+socialReset();
 cloud.auth.getSession().then(({data})=>setSession(data.session));
 cloud.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>{if(session?.user?.id!==cloudUser?.id)setSession(session)},0);});
 
 
 if("serviceWorker" in navigator && location.protocol==="https:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(e=>console.warn("PWA registration failed",e)));}
 </script></body></html>
+

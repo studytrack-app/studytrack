@@ -1,0 +1,33 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const html=fs.readFileSync(__dirname+'/../index.html','utf8'),script=html.split('<script>')[1].split('</script>')[0];
+const store=new Map(),elements=new Map(),calls=[],notices=[];
+function el(id){if(!elements.has(id))elements.set(id,{id,value:id==='flashFilter'?'all':id==='wordKind'?'英単語':id==='subject'?'英語':'',textContent:'',innerHTML:'',style:{},dataset:{},options:[{value:'英語'}],classList:{toggle(){},add(){},remove(){}},addEventListener(){},getContext(){return new Proxy({},{get:(o,k)=>o[k]||(()=>{})})}});return elements.get(id)}
+const db={study_records:[{user_id:'A',id:100,date:new Date().toLocaleDateString('sv-SE'),subject:'英語',minutes:15,memo:'remote'}],mock_records:[],study_goals:[]};let offline=false;
+const socialCalls=[];let socialProfile=null;let socialUnavailable=false;const cloud={rpc:async(name,args)=>{socialCalls.push([name,args]);if(socialUnavailable)return {error:{code:'PGRST202'}};if(args.p_action==='profile')socialProfile=args.p_data;return {data:args.p_action==='state'?{profile:socialProfile,friends:socialProfile?[{id:'f1',nickname:'<img onerror=bad>',accepted:true,minutes:45,cheered:false,received:false}]:[],groups:[],own_minutes:15}: {ok:true},error:null}},auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange(){},signOut:async()=>({error:null})},from(table){return {select(){return{eq(k,v){calls.push(['read',table,k,v]);return{order(){return{range(a,b){return Promise.resolve(offline?{error:{message:'offline'}}:{data:db[table].filter(x=>x[k]===v).slice(a,b+1),error:null})}}}}}}},upsert(row){calls.push(['upsert',table,row]);if(offline)return Promise.resolve({error:{message:'offline'}});db[table]=db[table].filter(x=>x.id!==row.id||x.user_id!==row.user_id);db[table].push(row);return Promise.resolve({error:null})},delete(){return{eq(k,v){return{eq(k2,v2){if(offline)return Promise.resolve({error:{message:'offline'}});db[table]=db[table].filter(x=>x[k]!==v||x[k2]!==v2);return Promise.resolve({error:null})}}}}}}}};
+const context=vm.createContext({console,Date,Math,Map,Set,JSON,Number,Object,Array,String,Promise,localStorage:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)},document:{getElementById:el,querySelectorAll:()=>[],querySelector:()=>el('meta'),body:el('body'),documentElement:el('root')},window:{supabase:{createClient:()=>cloud}},navigator:{},location:{protocol:'http:'},setTimeout,setInterval:()=>1,matchMedia:()=>({matches:false}),getComputedStyle:()=>({getPropertyValue:()=>''}),alert:x=>notices.push(x),confirm:()=>true});
+const run=s=>vm.runInContext(s,context),click=id=>el(id).onclick(),fill=(id,v)=>el(id).value=v;
+(async()=>{
+store.set('stStudies',JSON.stringify([{id:25,date:new Date().toLocaleDateString('sv-SE'),subject:'数学',minutes:90,memo:'legacy'}]));store.set('stDailyTarget','180');
+vm.runInContext(script,context);await new Promise(r=>setTimeout(r,10));
+await run("setSession({user:{id:'A',email:'a@example.test'}})");assert.equal(run('studies.length'),1);assert.equal(el('legacyImport').hidden,false);assert.ok(!JSON.stringify(calls).includes('legacy'));
+await click('legacyImport');assert.equal(run('studies.length'),2);assert.equal(run('backupData().dailyTarget'),180);assert.ok(store.has('stStudies'));
+fill('taskTitle','英語長文');fill('taskSubject','英語');fill('taskDue','');click('addTask');assert.match(el('taskList').innerHTML,/英語長文/);
+fill('wordFront','although');fill('wordBack','〜だけれども');click('addCard');assert.equal(el('flashFront').textContent,'although');click('flashReveal');assert.equal(el('flashBack').textContent,'〜だけれども');click('flashGood');assert.match(el('flashCount').textContent,/0枚/);
+fill('reviewTitle','数学 p.20');fill('reviewNote','符号に注意');fill('reviewSubject','数学');click('addReview');assert.match(el('reviewList').innerHTML,/符号に注意/);
+fill('examName','試験');fill('examDate',run('dayOffset(30)'));click('addExam');assert.equal(el('countdownName').textContent,'試験');assert.equal(el('countdownDays').textContent,'30日');
+click('themeToggle');assert.equal(el('root').dataset.theme,'dark');
+fill('minutes','35');fill('studyDate',run('today()'));click('addStudy');await run('initialCloudSync()');assert.equal(run('studies.length'),3);
+offline=true;fill('minutes','22');click('addStudy');await run('initialCloudSync()');assert.equal(run('load("stPending").length'),1);assert.equal(run('studies.length'),4);offline=false;await run('initialCloudSync()');assert.equal(run('load("stPending").length'),0);assert.equal(run('studies.length'),4);
+await run('delStudy(100)');await run('initialCloudSync()');assert.equal(run('studies.some(x=>x.id===100)'),false);
+fill('mockName','模試');fill('mockScore','80');fill('mockMax','100');fill('mockDate',run('today()'));click('addMock');await run('initialCloudSync()');assert.match(el('mockGraph').innerHTML,/80.0%/);
+click('timerStart');assert.ok(run('JSON.parse(localStorage.getItem(key("stTimer"))).started'));click('timerPause');assert.equal(run('JSON.parse(localStorage.getItem(key("stTimer"))).started'),null);
+let backup=run('backupData()');assert.equal(backup.extra.stTasks.length,1);assert.equal(backup.extra.stCards.length,1);assert.throws(()=>run('validateBackup({studies:[],mocks:[],goals:[],extra:{stTasks:[{id:1,title:"x"}]}})'));
+await run("setSession({user:{id:'B',email:'b@example.test'}})");assert.equal(run('studies.length'),0);assert.equal(run('load("stTasks").length'),0);
+await run("setSession({user:{id:'A',email:'a@example.test'}})");assert.equal(run('load("stTasks").length'),1);assert.equal(run('studies.length'),3);
+await run('socialRefresh()');assert.match(el('socialBody').innerHTML,/ニックネーム/);
+fill('socialNick','テスト');fill('socialSharing','none');await run("socialAction('profile','')");assert.match(el('socialBody').innerHTML,/友達を招待/);assert.match(el('socialBody').innerHTML,/&lt;img onerror=bad&gt;/);assert.doesNotMatch(el('socialBody').innerHTML,/<img onerror/);
+await run("socialAction('cheer','f1')");assert.ok(socialCalls.some(([name,args])=>name==='studytrack_v4_action'&&args.p_action==='cheer'));
+socialUnavailable=true;await run('socialRefresh()');assert.match(el('socialStatus').textContent,/準備中/);assert.equal(el('socialBody').innerHTML,'');
+await run('setSession(null)');assert.equal(run('studies.length'),0);assert.equal(el('socialBody').innerHTML,'');
+console.log('PASS: legacy recovery, account isolation, task, cards, review, countdown, theme, record, offline retry, deletion, mock graph, timer, backup validation, logout, social RPC UI, nickname escaping, unavailable backend, session reset.');
+})().catch(e=>{console.error(e);process.exitCode=1});
