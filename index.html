@@ -45,7 +45,30 @@ canvas{display:block;width:100%;height:220px;margin:8px 0}
 #syncStatus{margin:14px 0 0}
 footer{text-align:center;color:#9aa6b8;font-size:12px;padding:18px 20px 28px}
 @media(max-width:600px){header{padding:24px 18px 27px}.wrap{padding:15px 12px 28px}.tabs{top:5px;margin-bottom:13px}.tabs button{padding:9px 12px;font-size:12px}.card{padding:15px;border-radius:14px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.grid .card{padding:14px 12px}.metric{font-size:23px}.row{gap:7px}.row>div{min-width:calc(50% - 7px)}}
+
+#loginGate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at top left,#dce8ff 0%,#f5f7fc 55%,#edf2fb 100%)}
+#loginGate .gate-card{width:min(100%,430px);background:#fff;border:1px solid #e3eaf5;border-radius:22px;padding:30px;box-shadow:0 18px 55px #17255418}
+#loginGate .gate-brand{font-size:28px;font-weight:850;letter-spacing:-.8px;color:#1d3674}
+#loginGate .gate-sub{color:#78869b;font-size:14px;margin:5px 0 22px}
+#loginGate .gate-switch{display:flex;gap:6px;padding:5px;background:#f0f4fb;border-radius:11px;margin:0 0 17px}
+#loginGate .gate-switch button{flex:1;border:0;border-radius:8px;padding:10px;background:transparent;color:#65748b;font-weight:750}
+#loginGate .gate-switch button.active{background:#fff;color:#2458c5;box-shadow:0 2px 7px #17255412}
+#gateSubmit{width:100%;margin-top:18px;min-height:46px}
+#gateStatus{margin-top:14px;min-height:42px}
+body:not(.authed)>header,body:not(.authed)>main,body:not(.authed)>footer{display:none}
+body.authed #loginGate{display:none}
+@media(max-width:500px){#loginGate{padding:16px}#loginGate .gate-card{padding:24px 20px;border-radius:18px}}
 </style></head><body>
+<div id="loginGate"><div class="gate-card">
+<div class="gate-brand">📘 StudyTrack</div><p class="gate-sub">毎日の積み重ねを、志望校合格につなげよう。</p>
+<div class="gate-switch"><button type="button" id="gateLoginTab" class="active">ログイン</button><button type="button" id="gateSignupTab">新規登録</button></div>
+<h2 id="gateHeading" style="font-size:19px;color:#172554;margin:0 0 5px">おかえりなさい</h2>
+<p id="gateDescription" class="muted">アカウントにログインしてください。</p>
+<label for="gateEmail">メールアドレス</label><input id="gateEmail" type="email" autocomplete="email" placeholder="メールアドレス">
+<label for="gatePassword">パスワード</label><input id="gatePassword" type="password" autocomplete="current-password" placeholder="8文字以上">
+<button type="button" class="primary" id="gateSubmit">ログイン</button>
+<p class="notice" id="gateStatus" role="status">ログイン状態を確認しています…</p>
+</div></div>
 <header><h1>📘 StudyTrack</h1><p>毎日の積み重ねを、志望校合格につなげよう。</p></header>
 <main class="wrap">
 <div class="card" id="cloudCard">
@@ -153,6 +176,7 @@ async function deleteOne(table,id){
   else syncMessage("削除内容をクラウドに反映しました。");
 }
 function showCloudUser(){
+  document.body.classList.toggle("authed",!!cloudUser);
   $("authForm").style.display=cloudUser?"none":"block";
   $("signedIn").style.display=cloudUser?"block":"none";
   if(cloudUser) $("signedInText").textContent="ログイン中："+cloudUser.email;
@@ -180,6 +204,32 @@ $("signUp").onclick=async()=>{
   if(data.session) await setSession(data.session);
   else syncMessage("確認メールを送信しました。メール内のリンクを開いてからログインしてください。");
 };
+
+let gateMode="login";
+function setGateMode(mode){
+  gateMode=mode;const signup=mode==="signup";
+  $("gateLoginTab").classList.toggle("active",!signup);$("gateSignupTab").classList.toggle("active",signup);
+  $("gateHeading").textContent=signup?"StudyTrackを始めよう":"おかえりなさい";
+  $("gateDescription").textContent=signup?"メールアドレスとパスワードでアカウントを作成します。":"アカウントにログインしてください。";
+  $("gateSubmit").textContent=signup?"アカウントを作成":"ログイン";
+  $("gatePassword").autocomplete=signup?"new-password":"current-password";
+  $("gateStatus").textContent=signup?"パスワードは8文字以上にしてください。":"登録済みのメールアドレスでログインしてください。";
+}
+$("gateLoginTab").onclick=()=>setGateMode("login");$("gateSignupTab").onclick=()=>setGateMode("signup");
+$("gateSubmit").onclick=async()=>{
+ const email=$("gateEmail").value.trim(),password=$("gatePassword").value;
+ if(!email||!password){$("gateStatus").textContent="メールアドレスとパスワードを入力してください。";return;}
+ if(gateMode==="signup"&&password.length<8){$("gateStatus").textContent="パスワードは8文字以上にしてください。";return;}
+ $("gateSubmit").disabled=true;$("gateStatus").textContent=gateMode==="signup"?"アカウントを作成しています…":"ログインしています…";
+ try{
+  const result=gateMode==="signup"?await cloud.auth.signUp({email,password}):await cloud.auth.signInWithPassword({email,password});
+  if(result.error)throw result.error;
+  if(result.data.session)await setSession(result.data.session);
+  else $("gateStatus").textContent="確認メールを送信しました。メール内のリンクで認証してから、この画面でログインしてください。";
+ }catch(e){$("gateStatus").textContent="処理できませんでした："+(e.message||"入力内容を確認してください");}
+ finally{$("gateSubmit").disabled=false;}
+};
+
 $("syncNow").onclick=initialCloudSync;
 $("signOut").onclick=async()=>{const {error}=await cloud.auth.signOut();if(error){syncMessage(error.message);return;}await setSession(null);};
 cloud.auth.getSession().then(({data})=>setSession(data.session));
