@@ -71,6 +71,9 @@ header h1{font-size:25px;letter-spacing:-1px}header p{color:var(--muted);font-si
 @media(max-width:780px){.wrap{display:block;padding:12px}.tabs{flex-direction:row;align-items:center;top:0;overflow-x:auto;margin:12px 0;padding:7px;z-index:8}.tabs button{text-align:center;flex:0 0 auto;padding:11px 13px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{padding:20px}.hero h2{font-size:20px}.hero .metric{font-size:34px}#cloudCard{margin-bottom:0}#signedIn{text-align:left}header{padding:15px 16px}header h1{font-size:21px}header p{display:none}.card{padding:16px}.row>div{min-width:130px}}
 @media(max-width:390px){.hero{grid-template-columns:1fr}.hero-side{text-align:left}.grid .card{padding:12px}.metric{font-size:23px}#cloudCard{display:block}#syncStatus{margin-top:8px}.tabs button{font-size:13px}header button.secondary{font-size:12px}}
 [hidden]{display:none!important}button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+/* Safari date input and responsive form sizing */
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));align-items:end;gap:12px}.row>div{min-width:0;max-width:100%}.row input,.row select,.row textarea{display:block;min-width:0;max-width:100%;width:100%;box-sizing:border-box}input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;text-align:left}input[type=date]::-webkit-date-and-time-value{text-align:left;min-width:0}#mock .row{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:480px){#mock .row{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
 <div id="loginGate"><div class="gate-card">
 <div class="gate-brand">📘 StudyTrack</div><p class="gate-sub">毎日の積み重ねを、志望校合格につなげよう。</p>
@@ -82,7 +85,7 @@ header h1{font-size:25px;letter-spacing:-1px}header p{color:var(--muted);font-si
 <button type="button" class="primary" id="gateSubmit">ログイン</button>
 <p class="notice" id="gateStatus" role="status">ログイン状態を確認しています…</p><button class="secondary" id="gateTheme" type="button">ダークモード</button>
 </div></div>
-<header><div><h1><span class="brand-mark">S</span>StudyTrack <span class="pill-label">3.0</span></h1><p>学習の記録・計画・復習</p></div><button class="secondary" id="themeToggle" type="button">ダークモード</button></header>
+<header><div><h1><span class="brand-mark">S</span>StudyTrack <span class="pill-label">3.1</span></h1><p>学習の記録・計画・復習</p></div><button class="secondary" id="themeToggle" type="button">ダークモード</button></header>
 <main class="wrap">
 <div class="card" id="cloudCard">
   <h2>☁️ クラウド同期</h2>
