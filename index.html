@@ -18,7 +18,7 @@
 </main><footer>StudyTrack · 学習記録アプリ</footer>
 <script>
 const $=id=>document.getElementById(id),load=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]')}catch{return []}},save=(k,v)=>localStorage.setItem(k,JSON.stringify(v)),today=()=>new Date().toLocaleDateString('sv-SE');
-let studies=load('stStudies'),mocks=load('stMocks'),goals=load('stGoals);$('studyDate').value=today();$('mockDate').value=today();
+let studies=load('stStudies'),mocks=load('stMocks'),goals=load('stGoals');$('studyDate').value=today();$('mockDate').value=today();
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button,.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active');render()});
 $('addStudy').onclick=()=>{let m=Number($('minutes').value);if(!m||m<1)return alert('勉強時間を1分以上で入力してね。');studies.unshift({id:Date.now(),date:$('studyDate').value,subject:$('subject').value,minutes:m,memo:$('memo').value});save('stStudies',studies);$('minutes').value=$('memo').value='';render();alert('勉強記録を保存したよ！')};
