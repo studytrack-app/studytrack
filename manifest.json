@@ -1,0 +1,13 @@
+{
+  "name": "StudyTrack - 学習記録",
+  "short_name": "StudyTrack",
+  "description": "勉強時間・模試・志望校を記録する学習管理アプリ",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f7fc",
+  "theme_color": "#172554",
+  "icons": [
+    {"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}
+  ]
+}
