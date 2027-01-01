@@ -69,9 +69,9 @@ function mergeById(localRows, remoteRows){
   localRows.forEach(x => map.set(String(x.id), x));
   return [...map.values()];
 }
-function studyToCloud(x){ return {user_id:cloudUser.id,id:Number(x.id),date:x.date,subject:x.subject,minutes:Number(x.minutes),memo:x.memo||""}; }
-function mockToCloud(x){ return {user_id:cloudUser.id,id:Number(x.id),name:x.name,date:x.date,score:Number(x.score),max:Number(x.max),dev:x.dev==null?"":String(x.dev)}; }
-function goalToCloud(x){ return {user_id:cloudUser.id,id:Number(x.id),university:x.university,faculty:x.faculty||"",memo:x.memo||""}; }
+function studyToCloud(x){ return {id:Number(x.id),date:x.date,subject:x.subject,minutes:Number(x.minutes),memo:x.memo||""}; }
+function mockToCloud(x){ return {id:Number(x.id),name:x.name,date:x.date,score:Number(x.score),max:Number(x.max),dev:x.dev==null?"":String(x.dev)}; }
+function goalToCloud(x){ return {id:Number(x.id),university:x.university,faculty:x.faculty||"",memo:x.memo||""}; }
 async function initialCloudSync(){
   if(!cloudUser) return;
   syncMessage("クラウドの記録を確認しています…");
@@ -90,9 +90,9 @@ async function initialCloudSync(){
     goals=mergeById(goals,remoteGoals);
     save("stStudies",studies); save("stMocks",mocks); save("stGoals",goals);
     const writes = await Promise.all([
-      studies.length ? cloud.from("study_records").upsert(studies.map(studyToCloud),{onConflict:"user_id,id"}) : Promise.resolve({error:null}),
-      mocks.length ? cloud.from("mock_records").upsert(mocks.map(mockToCloud),{onConflict:"user_id,id"}) : Promise.resolve({error:null}),
-      goals.length ? cloud.from("study_goals").upsert(goals.map(goalToCloud),{onConflict:"user_id,id"}) : Promise.resolve({error:null})
+      studies.length ? cloud.from("study_records").upsert(studies.map(x=>({...studyToCloud(x),user_id:cloudUser.id})),{onConflict:"user_id,id"}) : Promise.resolve({error:null}),
+      mocks.length ? cloud.from("mock_records").upsert(mocks.map(x=>({...mockToCloud(x),user_id:cloudUser.id})),{onConflict:"user_id,id"}) : Promise.resolve({error:null}),
+      goals.length ? cloud.from("study_goals").upsert(goals.map(x=>({...goalToCloud(x),user_id:cloudUser.id})),{onConflict:"user_id,id"}) : Promise.resolve({error:null})
     ]);
     for(const r of writes) if(r.error) throw r.error;
     render();
