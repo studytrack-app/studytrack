@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#172554"><title>StudyTrack</title>
+<meta name="theme-color" content="#172554"><meta name="description" content="毎日の勉強時間・模試・志望校を記録して、受験勉強を見える化する学習管理アプリ。"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg" type="image/svg+xml"><title>StudyTrack</title>
 <style>
 :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#182338;background:#f5f7fc;font-synthesis:none;text-rendering:optimizeLegibility}
 *{box-sizing:border-box}
@@ -236,4 +236,6 @@ $("signOut").onclick=async()=>{const {error}=await cloud.auth.signOut();if(error
 cloud.auth.getSession().then(({data})=>setSession(data.session));
 cloud.auth.onAuthStateChange((_event,session)=>{if(session?.user?.id!==cloudUser?.id) setSession(session);});
 
+
+if("serviceWorker" in navigator && location.protocol==="https:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(e=>console.warn("PWA registration failed",e)));}
 </script></body></html>
