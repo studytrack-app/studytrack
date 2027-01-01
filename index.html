@@ -4,7 +4,47 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#172554"><title>StudyTrack</title>
 <style>
-:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#172033;background:#f4f7fb}*{box-sizing:border-box}body{margin:0}header{background:#172554;color:#fff;padding:22px max(18px,calc((100% - 1050px)/2))}header h1{margin:0;font-size:25px}header p{margin:6px 0 0;color:#cbd5e1}.wrap{max-width:1050px;margin:auto;padding:18px}.tabs{display:flex;gap:8px;overflow:auto;margin-bottom:16px}.tabs button{white-space:nowrap;border:0;border-radius:10px;padding:11px 15px;background:#e2e8f0;color:#334155;font-weight:700}.tabs button.active{background:#2563eb;color:white}.panel{display:none}.panel.active{display:block}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.card{background:white;border:1px solid #e2e8f0;border-radius:15px;padding:16px;margin-bottom:13px;box-shadow:0 2px 8px #0f172a08}.metric{font-size:27px;font-weight:800;color:#1d4ed8;margin-top:5px}.muted{color:#64748b;font-size:13px}label{display:block;font-weight:650;font-size:14px;margin:12px 0 5px}input,select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;background:#fff}button.primary{background:#2563eb;color:#fff;border:0;border-radius:9px;padding:11px 16px;font-weight:750;margin-top:12px}button.secondary{background:#e2e8f0;color:#1e293b;border:0;border-radius:8px;padding:8px 12px;font-weight:650;margin:5px 4px 0 0}.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.row>div{flex:1;min-width:130px}.item{padding:12px 0;border-bottom:1px solid #e2e8f0}.item:last-child{border:0}.bar{height:11px;background:#dbeafe;border-radius:20px;overflow:hidden;margin-top:7px}.bar span{display:block;height:100%;background:#2563eb;border-radius:20px}.empty{color:#64748b;text-align:center;padding:20px}canvas{width:100%;height:220px}.notice{background:#eff6ff;border-radius:10px;padding:12px;color:#1e40af;font-size:13px}footer{text-align:center;color:#94a3b8;font-size:12px;padding:24px}
+:root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#182338;background:#f5f7fc;font-synthesis:none;text-rendering:optimizeLegibility}
+*{box-sizing:border-box}
+body{margin:0;line-height:1.6;background:linear-gradient(180deg,#eef3ff 0,#f6f8fc 260px)}
+header{background:linear-gradient(120deg,#172554 0%,#2449a5 58%,#3974d9 100%);color:#fff;padding:30px max(20px,calc((100% - 1080px)/2)) 34px;box-shadow:0 8px 28px #17255420}
+header h1{margin:0;font-size:clamp(25px,4vw,32px);font-weight:850;letter-spacing:-.7px}
+header p{margin:5px 0 0;color:#dbeafe;font-size:14px}
+.wrap{max-width:1080px;margin:auto;padding:22px 20px 36px}
+.tabs{display:flex;gap:7px;overflow-x:auto;padding:7px;margin:0 0 18px;background:#fff;border:1px solid #e5eaf3;border-radius:15px;box-shadow:0 5px 18px #1e293b08;position:sticky;top:8px;z-index:5;scrollbar-width:thin}
+.tabs button{white-space:nowrap;flex:0 0 auto;border:0;border-radius:10px;padding:10px 15px;background:transparent;color:#64748b;font:inherit;font-size:13px;font-weight:750;cursor:pointer;transition:.18s}
+.tabs button:hover{background:#eff4ff;color:#1d4ed8}
+.tabs button.active{background:#2458c5;color:#fff;box-shadow:0 3px 9px #2458c544}
+.panel{display:none}.panel.active{display:block;animation:appear .2s ease}
+@keyframes appear{from{opacity:.5;transform:translateY(4px)}to{opacity:1;transform:none}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.card{background:#fff;border:1px solid #e6ebf3;border-radius:17px;padding:19px;margin-bottom:15px;box-shadow:0 5px 20px #17255408}
+.card h2{font-size:19px;margin:0 0 12px;letter-spacing:-.25px;color:#172554}
+.card h3{font-size:16px;margin:0 0 10px;color:#243451}
+.grid .card{padding:18px 19px;position:relative;overflow:hidden}
+.grid .card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:#4f78d5}
+.metric{font-size:clamp(25px,4vw,31px);font-weight:850;letter-spacing:-.8px;color:#2458c5;margin-top:5px;font-variant-numeric:tabular-nums}
+.muted{color:#78869b;font-size:13px}
+label{display:block;font-weight:700;font-size:13px;color:#34445f;margin:13px 0 6px}
+input,select{width:100%;min-height:44px;padding:10px 12px;border:1px solid #d7dfeb;border-radius:10px;font:inherit;font-size:14px;color:#1e293b;background:#fbfcff;outline:none;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus{border-color:#5480dc;box-shadow:0 0 0 3px #5480dc20;background:#fff}
+input::placeholder{color:#a3adbd}
+button{font:inherit;cursor:pointer}
+button.primary{background:linear-gradient(135deg,#2860ce,#3977e0);color:#fff;border:0;border-radius:10px;padding:11px 17px;font-weight:750;font-size:14px;margin-top:14px;box-shadow:0 3px 8px #2458c526;transition:transform .15s,filter .15s}
+button.primary:hover{filter:brightness(1.06);transform:translateY(-1px)}
+button.secondary{background:#edf2fb;color:#31517f;border:1px solid #e1e8f4;border-radius:9px;padding:8px 12px;font-size:12px;font-weight:700;margin:7px 5px 0 0}
+button.secondary:hover{background:#e1eaff}
+.row{display:flex;gap:12px;align-items:end;flex-wrap:wrap}.row>div{flex:1;min-width:135px}
+.item{padding:13px 0;border-bottom:1px solid #edf0f5}.item:last-child{border:0}
+.item b{color:#263957}.bar{height:9px;background:#e8eef9;border-radius:20px;overflow:hidden;margin-top:7px}.bar span{display:block;height:100%;background:linear-gradient(90deg,#4e7ddd,#78a4f1);border-radius:20px}
+.empty{color:#8a96a8;text-align:center;padding:24px 12px;font-size:13px}
+canvas{display:block;width:100%;height:220px;margin:8px 0}
+.notice{background:#f0f5ff;border:1px solid #dce7ff;border-radius:11px;padding:12px 14px;color:#34558e;font-size:13px}
+#cloudCard{border-color:#dce6f8;background:linear-gradient(135deg,#fff 0%,#f8faff 100%)}
+#cloudCard h2{display:flex;align-items:center;gap:7px}
+#syncStatus{margin:14px 0 0}
+footer{text-align:center;color:#9aa6b8;font-size:12px;padding:18px 20px 28px}
+@media(max-width:600px){header{padding:24px 18px 27px}.wrap{padding:15px 12px 28px}.tabs{top:5px;margin-bottom:13px}.tabs button{padding:9px 12px;font-size:12px}.card{padding:15px;border-radius:14px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.grid .card{padding:14px 12px}.metric{font-size:23px}.row{gap:7px}.row>div{min-width:calc(50% - 7px)}}
 </style></head><body>
 <header><h1>📘 StudyTrack</h1><p>毎日の積み重ねを、志望校合格につなげよう。</p></header>
 <main class="wrap">
@@ -31,7 +71,7 @@
 <section id="mock" class="panel"><div class="card"><h2>模試の結果を記録</h2><label>模試名</label><input id="mockName" placeholder="例：全統共通テスト模試"><div class="row"><div><label>受験日</label><input id="mockDate" type="date"></div><div><label>得点</label><input id="mockScore" type="number" min="0" placeholder="650"></div><div><label>満点</label><input id="mockMax" type="number" min="1" placeholder="1000"></div><div><label>偏差値（任意）</label><input id="mockDev" type="number" step="0.1" placeholder="55.2"></div></div><button class="primary" id="addMock">模試を保存</button></div><div class="card"><h3>模試履歴</h3><div id="mockList"></div></div></section>
 <section id="goal" class="panel"><div class="card"><h2>志望校を登録</h2><label>大学名</label><input id="university" placeholder="例：中央大学"><label>学部・学科</label><input id="faculty" placeholder="例：商学部"><label>メモ（任意）</label><input id="goalMemo" placeholder="受験方式・目標など"><button class="primary" id="saveGoal">保存する</button><div id="goalList" style="margin-top:12px"></div></div></section>
 <section id="stats" class="panel"><div class="card"><h2>勉強時間の推移</h2><div class="row"><div><label>集計期間</label><select id="chartPeriod"><option value="7">直近7日間</option><option value="30">直近30日間</option></select></div></div><canvas id="chart" width="900" height="300"></canvas><div class="muted">日ごとの勉強時間（分）</div></div><div class="card"><h3>科目別の合計時間</h3><div id="subjectStats"></div></div><div class="card"><h3>模試の推移</h3><div id="mockStats"></div></div></section>
-<section id="backup" class="panel"><div class="card"><h2>データのバックアップ</h2><p>現在の記録はこのブラウザ内に保存されています。端末を変える前にバックアップを保存し、新しい端末で読み込んでください。</p><button class="primary" id="exportData">バックアップをダウンロード</button><label>バックアップファイルを読み込む</label><input type="file" id="importFile" accept="application/json"><p class="notice">iPadとスマホで自動同期する機能は、まだ接続されていません。自動同期には、ログイン機能とクラウドデータベースの設定が必要です。</p></div></section>
+<section id="backup" class="panel"><div class="card"><h2>データのバックアップ</h2><p>現在の記録はこのブラウザ内に保存されています。端末を変える前にバックアップを保存し、新しい端末で読み込んでください。</p><button class="primary" id="exportData">バックアップをダウンロード</button><label>バックアップファイルを読み込む</label><input type="file" id="importFile" accept="application/json"><p class="notice">ログイン中は、勉強記録・模試結果・志望校のデータをクラウドに保存して、ほかの端末と共有できます。</p></div></section>
 </main><footer>StudyTrack · 学習記録アプリ</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
