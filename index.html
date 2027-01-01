@@ -8,6 +8,23 @@
 </style></head><body>
 <header><h1>📘 StudyTrack</h1><p>毎日の積み重ねを、志望校合格につなげよう。</p></header>
 <main class="wrap">
+<div class="card" id="cloudCard">
+  <h2>☁️ クラウド同期</h2>
+  <p class="muted">ログインすると、iPadとスマホで同じStudyTrackデータを使えます。</p>
+  <div id="authForm">
+    <label>メールアドレス</label><input id="authEmail" type="email" autocomplete="email" placeholder="メールアドレス">
+    <label>パスワード</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="パスワード">
+    <button class="primary" id="signIn">ログイン</button>
+    <button class="secondary" id="signUp">新規登録</button>
+  </div>
+  <div id="signedIn" style="display:none">
+    <p id="signedInText"></p>
+    <button class="primary" id="syncNow">今すぐ同期</button>
+    <button class="secondary" id="signOut">ログアウト</button>
+  </div>
+  <p class="notice" id="syncStatus" role="status">未ログインです。今の記録はこの端末に保存されています。</p>
+</div>
+
 <nav class="tabs"><button class="active" data-tab="home">ホーム</button><button data-tab="study">勉強記録</button><button data-tab="mock">模試記録</button><button data-tab="goal">志望校</button><button data-tab="stats">分析・グラフ</button><button data-tab="backup">データ管理</button></nav>
 <section id="home" class="panel active"><div class="grid"><div class="card"><div class="muted">今日の勉強時間</div><div class="metric" id="todayTotal">0分</div></div><div class="card"><div class="muted">今週の勉強時間</div><div class="metric" id="weekTotal">0時間</div></div><div class="card"><div class="muted">今月の勉強時間</div><div class="metric" id="monthTotal">0時間</div></div><div class="card"><div class="muted">記録した日数</div><div class="metric" id="daysTotal">0日</div></div></div><div class="card"><h3>最近の勉強記録</h3><div id="recent"></div></div><div class="card"><h3>志望校</h3><div id="homeGoals"></div></div></section>
 <section id="study" class="panel"><div class="card"><h2>勉強時間を記録</h2><div class="row"><div><label>日付</label><input id="studyDate" type="date"></div><div><label>科目</label><select id="subject"><option>英語</option><option>数学</option><option>国語</option><option>日本史</option><option>世界史</option><option>政治・経済</option><option>理科</option><option>情報</option><option>その他</option></select></div><div><label>勉強時間（分）</label><input id="minutes" type="number" min="1" placeholder="例：60"></div></div><label>内容・メモ（任意）</label><input id="memo" placeholder="例：英単語・長文読解"><button class="primary" id="addStudy">記録する</button></div><div class="card"><h3>記録一覧</h3><div id="studyList"></div></div></section>
@@ -16,14 +33,15 @@
 <section id="stats" class="panel"><div class="card"><h2>勉強時間の推移</h2><div class="row"><div><label>集計期間</label><select id="chartPeriod"><option value="7">直近7日間</option><option value="30">直近30日間</option></select></div></div><canvas id="chart" width="900" height="300"></canvas><div class="muted">日ごとの勉強時間（分）</div></div><div class="card"><h3>科目別の合計時間</h3><div id="subjectStats"></div></div><div class="card"><h3>模試の推移</h3><div id="mockStats"></div></div></section>
 <section id="backup" class="panel"><div class="card"><h2>データのバックアップ</h2><p>現在の記録はこのブラウザ内に保存されています。端末を変える前にバックアップを保存し、新しい端末で読み込んでください。</p><button class="primary" id="exportData">バックアップをダウンロード</button><label>バックアップファイルを読み込む</label><input type="file" id="importFile" accept="application/json"><p class="notice">iPadとスマホで自動同期する機能は、まだ接続されていません。自動同期には、ログイン機能とクラウドデータベースの設定が必要です。</p></div></section>
 </main><footer>StudyTrack · 学習記録アプリ</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const $=id=>document.getElementById(id),load=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]')}catch{return []}},save=(k,v)=>localStorage.setItem(k,JSON.stringify(v)),today=()=>new Date().toLocaleDateString('sv-SE');
 let studies=load('stStudies'),mocks=load('stMocks'),goals=load('stGoals');$('studyDate').value=today();$('mockDate').value=today();
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button,.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active');render()});
-$('addStudy').onclick=()=>{let m=Number($('minutes').value);if(!m||m<1)return alert('勉強時間を1分以上で入力してね。');studies.unshift({id:Date.now(),date:$('studyDate').value,subject:$('subject').value,minutes:m,memo:$('memo').value});save('stStudies',studies);$('minutes').value=$('memo').value='';render();alert('勉強記録を保存したよ！')};
-$('addMock').onclick=()=>{let name=$('mockName').value.trim(),score=$('mockScore').value,max=$('mockMax').value;if(!name||score===''||!max||Number(max)<=0||Number(score)<0||Number(score)>Number(max))return alert('模試名・正しい得点・満点を入力してね。');mocks.unshift({id:Date.now(),name,date:$('mockDate').value,score:Number(score),max:Number(max),dev:$('mockDev').value});save('stMocks',mocks);$('mockName').value=$('mockScore').value=$('mockMax').value=$('mockDev').value='';render();alert('模試結果を保存したよ！')};
-$('saveGoal').onclick=()=>{let u=$('university').value.trim();if(!u)return alert('大学名を入力してね。');goals.push({id:Date.now(),university:u,faculty:$('faculty').value,memo:$('goalMemo').value});save('stGoals',goals);$('university').value=$('faculty').value=$('goalMemo').value='';render()};
+$('addStudy').onclick=()=>{let m=Number($('minutes').value);if(!m||m<1)return alert('勉強時間を1分以上で入力してね。');studies.unshift({id:Date.now(),date:$('studyDate').value,subject:$('subject').value,minutes:m,memo:$('memo').value});save('stStudies',studies);pushOne('study_records',studyToCloud(studies[0]));$('minutes').value=$('memo').value='';render();alert('勉強記録を保存したよ！')};
+$('addMock').onclick=()=>{let name=$('mockName').value.trim(),score=$('mockScore').value,max=$('mockMax').value;if(!name||score===''||!max||Number(max)<=0||Number(score)<0||Number(score)>Number(max))return alert('模試名・正しい得点・満点を入力してね。');mocks.unshift({id:Date.now(),name,date:$('mockDate').value,score:Number(score),max:Number(max),dev:$('mockDev').value});save('stMocks',mocks);pushOne('mock_records',mockToCloud(mocks[0]));$('mockName').value=$('mockScore').value=$('mockMax').value=$('mockDev').value='';render();alert('模試結果を保存したよ！')};
+$('saveGoal').onclick=()=>{let u=$('university').value.trim();if(!u)return alert('大学名を入力してね。');goals.push({id:Date.now(),university:u,faculty:$('faculty').value,memo:$('goalMemo').value});save('stGoals',goals);pushOne('study_goals',goalToCloud(goals[goals.length-1]));$('university').value=$('faculty').value=$('goalMemo').value='';render()};
 $('chartPeriod').onchange=render;
 $('exportData').onclick=()=>{let blob=new Blob([JSON.stringify({studies,mocks,goals},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='studytrack-backup.json';a.click();URL.revokeObjectURL(url)};
 $('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(!Array.isArray(d.studies)||!Array.isArray(d.mocks)||!Array.isArray(d.goals))throw Error();if(!confirm('現在の記録をバックアップ内容で置き換えます。よろしいですか？'))return;studies=d.studies;mocks=d.mocks;goals=d.goals;save('stStudies',studies);save('stMocks',mocks);save('stGoals',goals);render();alert('バックアップを読み込みました。')}catch{alert('読み込めないファイルです。StudyTrackのバックアップを選んでください。')}e.target.value=''};
@@ -36,5 +54,95 @@ const goalHtml=goals.map(x=>'<div class="item"><b>'+esc(x.university)+'</b><div>
 let by={};studies.forEach(x=>by[x.subject]=(by[x.subject]||0)+Number(x.minutes||0));let vals=Object.values(by),max=Math.max(1,...vals);$('subjectStats').innerHTML=Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([s,m])=>'<div class="item">'+esc(s)+' · '+(m/60).toFixed(1)+'時間<div class="bar"><span style="width:'+Math.max(2,m/max*100)+'%"></span></div></div>').join('')||'<div class="empty">記録すると表示されます。</div>';
 $('mockStats').innerHTML=mocks.length?mocks.slice(0,8).map(x=>'<div class="item">'+esc(x.date)+' · '+esc(x.name)+' · '+(x.dev!==''&&x.dev!=null?'偏差値 '+esc(x.dev):'得点率 '+Math.round(x.score/x.max*100)+'%')+'</div>').join(''):'<div class="empty">模試を記録すると推移を確認できます。</div>';draw(Number($('chartPeriod').value||7))}
 function draw(n){let c=$('chart'),ctx=c.getContext('2d'),days=Array.from({length:n},(_,i)=>{let x=new Date();x.setDate(x.getDate()-(n-1-i));return x.toLocaleDateString('sv-SE')}),vals=days.map(d=>sum(studies.filter(x=>x.date===d))),max=Math.max(60,...vals),base=250;c.width=900;c.height=300;ctx.clearRect(0,0,900,300);ctx.strokeStyle='#cbd5e1';ctx.beginPath();ctx.moveTo(35,base);ctx.lineTo(885,base);ctx.stroke();let step=850/n,bw=Math.max(5,Math.min(35,step*.55));vals.forEach((v,i)=>{let x=35+i*step+step/2-bw/2,h=v/max*190;ctx.fillStyle='#3b82f6';ctx.fillRect(x,base-h,bw,h);if(n===7||i%5===0||i===n-1){ctx.fillStyle='#334155';ctx.font='12px sans-serif';ctx.textAlign='center';ctx.fillText(days[i].slice(5),x+bw/2,275)}if(v){ctx.fillText(v+'分',x+bw/2,base-h-6)}})}
-function delStudy(id){studies=studies.filter(x=>x.id!==id);save('stStudies',studies);render()}function delMock(id){mocks=mocks.filter(x=>x.id!==id);save('stMocks',mocks);render()}function delGoal(id){goals=goals.filter(x=>x.id!==id);save('stGoals',goals);render()}render();
+function delStudy(id){studies=studies.filter(x=>x.id!==id);save('stStudies',studies);deleteOne('study_records',id);render()}function delMock(id){mocks=mocks.filter(x=>x.id!==id);save('stMocks',mocks);deleteOne('mock_records',id);render()}function delGoal(id){goals=goals.filter(x=>x.id!==id);save('stGoals',goals);deleteOne('study_goals',id);render()}render();
+;
+// Supabase cloud sync
+const SUPABASE_URL = "https://idmxdqtcyuuzpmgvtqtf.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Lj--Eoa38d62yqK2EfYkQw_oAz7U2PK";
+const cloud = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+let cloudUser = null;
+const statusEl = $("syncStatus");
+function syncMessage(message){ statusEl.textContent = message; }
+function mergeById(localRows, remoteRows){
+  const map = new Map();
+  remoteRows.forEach(x => map.set(String(x.id), x));
+  localRows.forEach(x => map.set(String(x.id), x));
+  return [...map.values()];
+}
+function studyToCloud(x){ return {user_id:cloudUser.id,id:Number(x.id),date:x.date,subject:x.subject,minutes:Number(x.minutes),memo:x.memo||""}; }
+function mockToCloud(x){ return {user_id:cloudUser.id,id:Number(x.id),name:x.name,date:x.date,score:Number(x.score),max:Number(x.max),dev:x.dev==null?"":String(x.dev)}; }
+function goalToCloud(x){ return {user_id:cloudUser.id,id:Number(x.id),university:x.university,faculty:x.faculty||"",memo:x.memo||""}; }
+async function initialCloudSync(){
+  if(!cloudUser) return;
+  syncMessage("クラウドの記録を確認しています…");
+  try{
+    const [sr,mr,gr] = await Promise.all([
+      cloud.from("study_records").select("*"),
+      cloud.from("mock_records").select("*"),
+      cloud.from("study_goals").select("*")
+    ]);
+    for(const r of [sr,mr,gr]) if(r.error) throw r.error;
+    const remoteStudies=sr.data.map(x=>({id:Number(x.id),date:x.date,subject:x.subject,minutes:Number(x.minutes),memo:x.memo||""}));
+    const remoteMocks=mr.data.map(x=>({id:Number(x.id),name:x.name,date:x.date,score:Number(x.score),max:Number(x.max),dev:x.dev||""}));
+    const remoteGoals=gr.data.map(x=>({id:Number(x.id),university:x.university,faculty:x.faculty||"",memo:x.memo||""}));
+    studies=mergeById(studies,remoteStudies);
+    mocks=mergeById(mocks,remoteMocks);
+    goals=mergeById(goals,remoteGoals);
+    save("stStudies",studies); save("stMocks",mocks); save("stGoals",goals);
+    const writes = await Promise.all([
+      studies.length ? cloud.from("study_records").upsert(studies.map(studyToCloud),{onConflict:"user_id,id"}) : Promise.resolve({error:null}),
+      mocks.length ? cloud.from("mock_records").upsert(mocks.map(mockToCloud),{onConflict:"user_id,id"}) : Promise.resolve({error:null}),
+      goals.length ? cloud.from("study_goals").upsert(goals.map(goalToCloud),{onConflict:"user_id,id"}) : Promise.resolve({error:null})
+    ]);
+    for(const r of writes) if(r.error) throw r.error;
+    render();
+    syncMessage("同期完了！このアカウントの記録をクラウドに保存しました。");
+  }catch(e){ console.error(e); syncMessage("同期できませんでした："+(e.message||"設定を確認してください")); }
+}
+async function pushOne(table,row){
+  if(!cloudUser) return;
+  const payload={...row,user_id:cloudUser.id};
+  const {error}=await cloud.from(table).upsert(payload,{onConflict:"user_id,id"});
+  if(error){console.error(error);syncMessage("クラウド保存に失敗："+error.message);}
+  else syncMessage("クラウドに保存しました。");
+}
+async function deleteOne(table,id){
+  if(!cloudUser) return;
+  const {error}=await cloud.from(table).delete().eq("user_id",cloudUser.id).eq("id",Number(id));
+  if(error){console.error(error);syncMessage("クラウド削除に失敗："+error.message);}
+  else syncMessage("削除内容をクラウドに反映しました。");
+}
+function showCloudUser(){
+  $("authForm").style.display=cloudUser?"none":"block";
+  $("signedIn").style.display=cloudUser?"block":"none";
+  if(cloudUser) $("signedInText").textContent="ログイン中："+cloudUser.email;
+}
+async function setSession(session){
+  cloudUser=session?.user||null; showCloudUser();
+  if(cloudUser) await initialCloudSync();
+  else syncMessage("未ログインです。今の記録はこの端末に保存されています。");
+}
+$("signIn").onclick=async()=>{
+  const email=$("authEmail").value.trim(),password=$("authPassword").value;
+  if(!email||!password){syncMessage("メールアドレスとパスワードを入力してください。");return;}
+  syncMessage("ログインしています…");
+  const {data,error}=await cloud.auth.signInWithPassword({email,password});
+  if(error){syncMessage("ログインできませんでした："+error.message);return;}
+  await setSession(data.session);
+};
+$("signUp").onclick=async()=>{
+  const email=$("authEmail").value.trim(),password=$("authPassword").value;
+  if(!email||!password){syncMessage("メールアドレスとパスワードを入力してください。");return;}
+  if(password.length<8){syncMessage("パスワードは8文字以上にしてください。");return;}
+  syncMessage("アカウントを作成しています…");
+  const {data,error}=await cloud.auth.signUp({email,password});
+  if(error){syncMessage("登録できませんでした："+error.message);return;}
+  if(data.session) await setSession(data.session);
+  else syncMessage("確認メールを送信しました。メール内のリンクを開いてからログインしてください。");
+};
+$("syncNow").onclick=initialCloudSync;
+$("signOut").onclick=async()=>{const {error}=await cloud.auth.signOut();if(error){syncMessage(error.message);return;}await setSession(null);};
+cloud.auth.getSession().then(({data})=>setSession(data.session));
+cloud.auth.onAuthStateChange((_event,session)=>{if(session?.user?.id!==cloudUser?.id) setSession(session);});
+
 </script></body></html>
