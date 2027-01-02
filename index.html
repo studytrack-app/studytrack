@@ -103,7 +103,7 @@ header{position:relative;padding-top:16px;padding-bottom:16px}header .pill-label
 #studyRangeReset{margin-top:8px}
 @media(max-width:480px){.study-month-grid{gap:4px}.study-month-grid .month-day{min-height:53px}.study-month-grid .month-day small{font-size:10px}}
 
-/* StudyTrack 3.5: readable type, reach-friendly navigation and recording controls. */
+/* StudyTrack 3.6: readable type, reach-friendly navigation and recording controls. */
 body{font-size:16px;line-height:1.65;-webkit-text-size-adjust:100%}
 .tabs button{min-height:44px;font-size:15px}
 button.primary,button.secondary,.study-quick-actions button{min-height:46px;touch-action:manipulation}
@@ -127,7 +127,7 @@ input,select,textarea{font-size:16px}
 }
 @media(max-width:390px){#mobileNav button{font-size:11px}#home .study-quick-actions button{font-size:13px}.target-inline{gap:7px}.target-inline label{font-size:13px}}
 </style><link rel="canonical" href="https://studytrack-app.github.io/studytrack/"><meta name="robots" content="index,follow"><meta property="og:type" content="website"><meta property="og:locale" content="ja_JP"><meta property="og:image" content="https://studytrack-app.github.io/studytrack/icon.svg"><meta name="twitter:card" content="summary"><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"StudyTrack","alternateName":"スタディトラック","url":"https://studytrack-app.github.io/studytrack/","applicationCategory":"EducationalApplication","operatingSystem":"Web browser","inLanguage":"ja","description":"勉強時間、模試、志望校、学習計画、暗記カード、復習を記録する無料の受験生向けWebアプリ。","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"}}</script>
-<link rel="stylesheet" href="./trackpet.css?v=2">
+<link rel="stylesheet" href="./trackpet.css?v=3">
 </head><body>
 <div id="loginGate"><div class="gate-card">
 <div class="gate-brand">📘 StudyTrack</div><p class="gate-sub">毎日の積み重ねを、志望校合格につなげよう。</p>
@@ -139,7 +139,7 @@ input,select,textarea{font-size:16px}
 <button type="button" class="primary" id="gateSubmit">ログイン</button>
 <p class="notice" id="gateStatus" role="status">ログイン状態を確認しています…</p><section id="publicIntro" style="margin:16px 0;padding:14px;border:1px solid #94a3b855;border-radius:12px"><strong>毎日の努力を、見える成長に。</strong><div class="tp-gate-intro"><div><strong>まいにちの庭</strong><p>日々の学習を記録して、3Dの生き物を育てよう。</p></div><img src="./pet-art/orika-1.webp" alt="オリカ" width="76" height="76"><img src="./pet-art/mokuru-1.webp" alt="モクル" width="76" height="76"></div><p class="muted">勉強時間・模試の点数や偏差値・志望校・学習計画・暗記カード・復習をひとつに。受験生のための無料学習管理アプリです。</p><button type="button" class="secondary" id="installHelp">アプリとして使う</button><button type="button" class="secondary" id="shareApp">友達に紹介</button><p id="installGuide" class="muted" hidden>iPhone・iPad：Safariの共有ボタンから「ホーム画面に追加」。Android：ブラウザのメニューからアプリをインストール。</p><p id="shareResult" class="muted" role="status"></p><details class="coach-demo" id="coachDemo"><summary>登録なしで学習コーチを体験する</summary><p class="muted">サンプル模試：英語55/100（目標80%）、数学40/100（目標70%）、国語78/100（目標80%）。架空の得点です。入力データは保存されません。</p><label for="demoMinutes">1日あたりの学習時間</label><select id="demoMinutes"><option value="30">30分</option><option value="60" selected>60分</option><option value="90">90分</option><option value="120">120分</option></select><div id="demoOutput" class="coach-demo-output" aria-live="polite"></div><p class="muted">ログイン後は自分の得点を登録し、7日間の計画を作成できます。</p></details><div class="study-shop-box"><p><strong>受験プランナー（有料）</strong><br>PDF8ページ＋Excel4シート。アプリは引き続き無料です。</p><a class="study-shop-link" href="https://studytrack-store.booth.pm/items/9606507" target="_blank" rel="noopener noreferrer">BOOTHで購入する</a><br><a class="muted" href="./study-resources.html">内容・無料サンプルを見る</a></div></section><button class="secondary" id="gateTheme" type="button">ダークモード</button>
 </div></div>
-<header><div><h1><span class="brand-mark">S</span>StudyTrack <span class="pill-label">3.5</span></h1><p>学習の記録・計画・復習</p></div><button class="secondary" id="themeToggle" type="button">ダークモード</button></header>
+<header><div><h1><span class="brand-mark">S</span>StudyTrack <span class="pill-label">3.6</span></h1><p>学習の記録・計画・復習</p></div><button class="secondary" id="themeToggle" type="button">ダークモード</button></header>
 <main class="wrap">
 <div class="card" id="cloudCard"><div class="cloud-tools"><details id="accountDetails"><summary>アカウント・同期</summary>
   <p class="muted">ログインすると、iPadとスマホで同じStudyTrackデータを使えます。</p>
@@ -250,7 +250,7 @@ window.STUX=(()=>{
  return {filterTasks,filterReviews,taskDay,parseCards};
 })();
 </script>
-<script src="./trackpet3d.js?v=1"></script><script src="./trackpet.js?v=2"></script>
+<script src="./trackpet3d.js?v=2"></script><script src="./trackpet.js?v=2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const $=id=>document.getElementById(id),today=()=>new Date().toLocaleDateString('sv-SE');

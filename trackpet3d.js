@@ -14,10 +14,9 @@ const tiltZ=(v,a)=>[v[0]*Math.cos(a)-v[1]*Math.sin(a),v[0]*Math.sin(a)+v[1]*Math
 const turnY=(v,a)=>[v[0]*Math.cos(a)+v[2]*Math.sin(a),v[1],-v[0]*Math.sin(a)+v[2]*Math.cos(a)];
 function meshBuilder(){
  const verts=[];
- function tri(a,b,c,col,normals){
+ function tri(a,b,c,col,normals,perVertex=false){
   const n=unit(cross(sub(b,a),sub(c,a)));if(length(n)<.01)return;
-  const color=typeof col==='string'?rgb(col):col;
-  [a,b,c].forEach((p,i)=>verts.push(...p,...(normals?normals[i]:n),...color));
+  [a,b,c].forEach((p,i)=>{const pigment=perVertex?col[i]:typeof col==='function'?col(p):col;const color=typeof pigment==='string'?rgb(pigment):pigment;verts.push(...p,...(normals?normals[i]:n),...color);});
  }
  function sphere(center,radii,col,options={}){
   const lat=options.lat||12,lon=options.lon||20,ang=options.angle||0,flat=options.flat||false;
@@ -65,105 +64,195 @@ function triangulate(poly){
  while(ix.length>3&&watchdog-->0){let found=false;for(let j=0;j<ix.length;j++){const a=ix[(j+ix.length-1)%ix.length],b=ix[j],c=ix[(j+1)%ix.length];if(orient(poly[a],poly[b],poly[c])<=1e-8)continue;if(ix.some(i=>i!==a&&i!==b&&i!==c&&inside(poly[i],poly[a],poly[b],poly[c])))continue;out.push([a,b,c]);ix.splice(j,1);found=true;break;}if(!found)break;}
  if(ix.length===3)out.push(ix.slice());return out;
 }
-function crescent(cx,cy,rx,ry,inner=.44){
- // Closed C silhouette: outer ellipse and a concave inner curve.
- const poly=[];const a=.63,b=TAU-.63;
- for(let i=0;i<=27;i++){const t=a+(b-a)*i/27;poly.push([cx+rx*Math.cos(t),cy+ry*Math.sin(t)]);}
- const end=poly[poly.length-1],start=poly[0];
- for(let i=1;i<18;i++){const t=i/18,k=1-t;const x=k*k*k*end[0]+3*k*k*t*(cx-rx*inner)+3*k*t*t*(cx-rx*inner)+t*t*t*start[0];const y=k*k*k*end[1]+3*k*k*t*(cy-ry*.34)+3*k*t*t*(cy+ry*.34)+t*t*t*start[1];poly.push([x,y]);}
- return poly;
+// Sculpted collectible figures. All silhouettes remain original: smooth
+// implicit clay volumes, softened swept forms and hand-painted face details.
+const SC={coral:'#e58c70',coralDeep:'#ca6556',cream:'#fff0d6',creamShadow:'#f0d5ae',dark:'#495e60',darkLow:'#35494d',sage:'#a2c2ae',gold:'#efbd60',goldLow:'#d9a147',lilac:'#c49ac4',plum:'#9c739f',rose:'#e4a1a2',ink:'#302b33',navy:'#617c9c'};
+const MIX=(a,b,t)=>{const x=typeof a==='string'?rgb(a):a,y=typeof b==='string'?rgb(b):b;return x.map((v,i)=>v+(y[i]-v)*clamp(t,0,1))};
+const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+const ell=(p,c,r)=>{let n=0,d=0;for(let i=0;i<3;i++){const q=(p[i]-c[i])/r[i];n+=q*q;d+=(q/r[i])**2;}const k=Math.sqrt(n);return d<1e-12?-Math.min(...r):k*(k-1)/Math.sqrt(d)};
+function blend(a,b,k){const h=Math.max(k-Math.abs(a-b),0)/k;return Math.min(a,b)-h*h*k*.25}
+function unionField(parts,k=.15){return p=>{let d=1e5;for(const part of parts)d=blend(d,ell(p,part[0],part[1]),k);return d;};}
+function implicit(m,field,min,max,col,res=25){
+ // Marching tetrahedra on one regular grid; gradient normals preserve the
+ // rounded sculpt instead of displaying the underlying triangles.
+ const size=max.map((x,i)=>x-min[i]),step=Math.max(...size)/res;
+ const nx=Math.ceil(size[0]/step),ny=Math.ceil(size[1]/step),nz=Math.ceil(size[2]/step);
+ const sx=size[0]/nx,sy=size[1]/ny,sz=size[2]/nz,idx=(i,j,k)=>(k*(ny+1)+j)*(nx+1)+i;
+ const vals=new Float32Array((nx+1)*(ny+1)*(nz+1));
+ function pt(i,j,k){return [min[0]+sx*i,min[1]+sy*j,min[2]+sz*k]}
+ for(let k=0;k<=nz;k++)for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++)vals[idx(i,j,k)]=field(pt(i,j,k));
+ const corners=[[0,0,0],[1,0,0],[1,1,0],[0,1,0],[0,0,1],[1,0,1],[1,1,1],[0,1,1]];
+ const tets=[[0,5,1,6],[0,1,2,6],[0,2,3,6],[0,3,7,6],[0,7,4,6],[0,4,5,6]];
+ const ep=.0028;
+ function norm(p){return unit([field([p[0]+ep,p[1],p[2]])-field([p[0]-ep,p[1],p[2]]),field([p[0],p[1]+ep,p[2]])-field([p[0],p[1]-ep,p[2]]),field([p[0],p[1],p[2]+ep])-field([p[0],p[1],p[2]-ep])]);}
+ function emit(a,b,c){const na=norm(a),nb=norm(b),nc=norm(c);if(dot(cross(sub(b,a),sub(c,a)),add(add(na,nb),nc))<0)m.tri(a,c,b,col,[na,nc,nb]);else m.tri(a,b,c,col,[na,nb,nc]);}
+ for(let k=0;k<nz;k++)for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+  const ds=corners.map(([x,y,z])=>vals[idx(i+x,j+y,k+z)]);
+  if(ds.every(x=>x>=0)||ds.every(x=>x<0))continue;
+  const ps=corners.map(([x,y,z])=>pt(i+x,j+y,k+z));
+  const ip=(a,b)=>{const t=ds[a]/(ds[a]-ds[b]);return add(ps[a],mul(sub(ps[b],ps[a]),t));};
+  for(const t of tets){const a=t.filter(i=>ds[i]<0),b=t.filter(i=>ds[i]>=0);
+   if(a.length===1)emit(ip(a[0],b[0]),ip(a[0],b[1]),ip(a[0],b[2]));
+   else if(a.length===3)emit(ip(a[0],b[0]),ip(a[1],b[0]),ip(a[2],b[0]));
+   else if(a.length===2){const p=ip(a[0],b[0]),q=ip(a[0],b[1]),r=ip(a[1],b[1]),s=ip(a[1],b[0]);emit(p,q,r);emit(p,r,s);}
+  }
+ }
 }
-function eye(m,x,y,z,r,col=INK,sleep=false){
- if(sleep){m.stroke([[x-r,y+.015,z],[x,y-r*.23,z+.01],[x+r,y+.022,z]],.027,col);return;}
- m.sphere([x,y,z],[r,r*1.05,r*.26],col,{lat:8,lon:12});
+const bezier=(a,b,c,d)=>t=>{const q=1-t;return a.map((x,i)=>q*q*q*x+3*q*q*t*b[i]+3*q*t*t*c[i]+t*t*t*d[i]);};
+function sweep(m,path,radii,col,steps=24,sides=20){
+ // Oval cross-section along a genuinely three-dimensional curved centerline.
+ const eps=.0005,ring=(t,z)=>{
+  const c=path(t),tan=unit(sub(path(clamp(t+eps,0,1)),path(clamp(t-eps,0,1))));
+  const bin=unit(sub([0,0,1],mul(tan,tan[2]))),u=unit(cross(bin,tan)),[rx,rz]=radii(t);
+  return {p:add(c,add(mul(u,rx*Math.cos(z)),mul(bin,rz*Math.sin(z)))),out:unit(add(mul(u,Math.cos(z)/Math.max(.007,rx)),mul(bin,Math.sin(z)/Math.max(.007,rz))))};
+ };
+ const rings=[];
+ for(let i=0;i<=steps;i++){const t=i/steps,row=[];for(let j=0;j<sides;j++){
+  const z=j*TAU/sides,r=ring(t,z),dt=sub(ring(clamp(t+eps,0,1),z).p,ring(clamp(t-eps,0,1),z).p),da=sub(ring(t,z+eps).p,ring(t,z-eps).p);let n=unit(cross(da,dt));
+  if(dot(n,r.out)<0)n=mul(n,-1);if(length(n)<.5)n=r.out;
+  row.push({...r,n,color:typeof col==='function'?col(t,r.p):col});}
+  rings.push(row);
+ }
+ function emit(a,b,c){m.tri(a.p,b.p,c.p,[a.color,b.color,c.color],[a.n,b.n,c.n],true);}
+ for(let i=0;i<steps;i++)for(let j=0;j<sides;j++){const k=(j+1)%sides,a=rings[i][j],b=rings[i+1][j],c=rings[i+1][k],d=rings[i][k];emit(a,b,c);emit(a,c,d);}
+ for(const i of [0,steps]){const dir=unit(sub(path(i===0?0:1),path(i===0?.001:.999))),p={p:path(i===0?0:1),n:dir,color:typeof col==='function'?col(i===0?0:1,path(i===0?0:1)):col};for(let k=0;k<sides;k++)emit(p,rings[i][k],rings[i][(k+1)%sides]);}
 }
-function feet(m,positions,col=INK){for(const [x,y,z] of positions){m.tube([x,y+.21,z],[x,y+.08,z],.06,.045,col,7);m.sphere([x,y+.05,z+.045],[.11,.063,.13],col,{lat:6,lon:10});}}
+function front(field,x,y,zmax=1.4){
+ let z=zmax;for(;z>-.5;z-=.035){if(field([x,y,z])<=0){let lo=z,hi=z+.035;for(let i=0;i<10;i++){const mz=(lo+hi)/2;if(field([x,y,mz])<=0)lo=mz;else hi=mz;}return(lo+hi)/2;}}return .36;
+}
+function jewelEye(m,x,y,z,rx=.09,ry=.115,color=SC.ink){
+ m.sphere([x,y,z],[rx,ry,.047],color,{lat:13,lon:18});
+ m.sphere([x-rx*.26,y+ry*.29,z+.043],[rx*.23,ry*.21,.009],SC.cream,{lat:7,lon:10});
+}
+function goldEye(m,x,y,z,rx,ry){
+ m.sphere([x,y,z],[rx,ry,.065],SC.gold,{lat:16,lon:22});
+ m.sphere([x+rx*.05,y+.004,z+.058],[rx*.43,ry*.46,.036],SC.ink,{lat:12,lon:18});
+ m.sphere([x-rx*.10,y+ry*.18,z+.091],[rx*.14,ry*.15,.008],SC.cream,{lat:6,lon:10});
+}
+function littleSmile(m,x,y,z,w=.085){
+ const p=bezier([x-w,y+.018,z],[x-w*.38,y-.058,z+.008],[x+w*.38,y-.058,z+.008],[x+w,y+.018,z]);
+ sweep(m,p,t=>[.014+.005*Math.sin(PI*t),.015],SC.ink,12,8);
+}
+function cheek(m,x,y,z,rx=.105,ry=.049,col=SC.rose){m.sphere([x,y,z],[rx,ry,.025],col,{lat:10,lon:16});}
+function paw(m,x,y,z,col,r=.145){m.sphere([x,y,z],[r,r*.80,r*1.28],col,{lat:15,lon:22});}
+function line(m,points,r,col){m.stroke(points,r,col);}
+function softEar(m,side,stage,base){
+ const y=base,tipY=y+.60+stage*.055,s=side;
+ const p=bezier([s*.46,y,.015],[s*.56,y+.32,-.045],[s*(.70+stage*.021),tipY-.10,-.035],[s*(.73+stage*.025),tipY,-.035]);
+ sweep(m,p,t=>[Math.max(.025,.30*Math.pow(1-t,.61)),Math.max(.012,.15*Math.pow(1-t,.70))],SC.coral,22,20);
+ const inner=bezier([s*.48,y+.17,.126],[s*.55,y+.36,.10],[s*(.67+stage*.02),tipY-.17,.055],[s*(.70+stage*.02),tipY-.10,.011]);
+ sweep(m,inner,t=>[Math.max(.012,.17*Math.pow(1-t,.76)),.022*(1-t)+.006],t=>s===-1?MIX(SC.cream,SC.navy,smooth(.32,.40,t)*smooth(.78,.70,t)*.9):SC.cream,20,16);
+}
+// Origami traveler: chubby sculpture with softly folded ears, cream bib and a
+// tapered plush paper tail. More unfolded silhouettes at later stages.
 function orika(s){
- const m=meshBuilder(),h=1+s*.12,bodyY=.64+s*.062,headY=1.42+s*.15;
- // Folded body, paper-tail prism, asymmetrical triangular ears and cream face planes.
- const tailScale=1+s*.20;
- m.polygon([[-.40,.54],[-.89*tailScale,.53],[-1.06*tailScale,.89+s*.13],[-.86*tailScale,1.20+s*.11],[-.64*tailScale,.81+s*.07],[-.32,.77]],.31,-.31,RED,CORAL,{yaw:-.2,bevel:.02});
- m.polygon([[-.93*tailScale,.73],[-1.05*tailScale,.89+s*.13],[-.86*tailScale,1.20+s*.11],[-.74*tailScale,.93]],.045,-.115,CREAM,CREAM,{bevel:.005});
- if(s===2){m.polygon([[-.48,.54],[-1.30,.36],[-1.38,1.02],[-.88,1.41],[-1.00,.82]],.19,-.48,CORAL,RED,{yaw:.22,bevel:.02});}
- m.crystal([.02,bodyY,0],[.63,.59*h,.48],CORAL,.06);
- m.polygon([[-.32,.45],[.34,.45],[.16,1.05],[-.13,.95]],.07,.42,CREAM,CREAM,{bevel:.01});
- feet(m,[[-.35,.12,.30],[.34,.12,.30],[-.28,.13,-.27],[.29,.13,-.27]],RED);
- m.polygon([[-.73,headY-.35],[-.7,headY+.25],[-.37,headY+.46],[.34,headY+.43],[.74,headY+.13],[.55,headY-.4],[-.15,headY-.48]],.82,.08,CORAL,RED,{bevel:.06});
- m.polygon([[-.65,headY+.15],[-.78,headY+.88+s*.10],[-.20,headY+.39]],.3,-.02,CORAL,RED,{bevel:.03});
- m.polygon([[-.66,headY+.28],[-.70,headY+.73+s*.10],[-.31,headY+.39]],.036,.15,CREAM,CREAM,{bevel:.01});
- m.polygon([[.23,headY+.39],[.65,headY+.75+s*.10],[.66,headY+.08]],.29,-.02,CORAL,RED,{bevel:.035});
- m.polygon([[.36,headY+.35],[.59,headY+.61+s*.1],[.58,headY+.15]],.038,.15,CREAM,CREAM,{bevel:.01});
- // The broad tapered nose is a true wedge, not a billboard.
- m.polygon([[-.53,headY-.10],[-.29,headY+.03],[.57,headY+.08],[.39,headY-.29],[-.04,headY-.4]],.22,.53,CREAM,'#e6c9a5',{bevel:.04});
- eye(m,-.31,headY+.04,.66,.070);eye(m,.33,headY+.05,.66,.064);
- m.crystal([.045,headY-.17,.68],[.12,.082,.08],INK);
- m.stroke([[-.63,headY+.22,.50],[-.36,headY+.18,.51],[-.08,headY+.39,.49]],.018,RED);
- m.stroke([[.60,headY+.21,.48],[.28,headY+.16,.51]],.017,RED);
+ const m=meshBuilder(),h=s*.09,headY=1.28+h,bodyY=.54+h*.32;
+ const field=unionField([[[0,bodyY,-.09],[.55,.54+h,.45]],[[0,headY,.035],[.79,.63,.60]],[[-.40,headY-.09,.07],[.43,.39,.44]],[[.40,headY-.09,.07],[.43,.39,.44]]],.18);
+ const bodyColor=p=>{const bib=smooth(.50,.69,1-Math.abs(p[0])/.42)*smooth(.00,.24,p[2]+.06)*smooth(.98,.66,p[1]);return MIX(SC.coral,SC.cream,bib*.99);};
+ implicit(m,field,[-.90,-.08,-.66],[.90,2.15+h,.70],bodyColor,21);
+ const tail=bezier([-.18,bodyY,-.31],[-1.14-s*.16,.27+h,-.51],[-1.12-s*.12,1.10+s*.08,-.23],[-.86-s*.16,1.30+s*.12,.04]);
+ sweep(m,tail,t=>[.055+.29*Math.sin(PI*t)**.8,.035+.26*Math.sin(PI*t)**.85],t=>MIX(SC.coral,SC.cream,smooth(.63,.73,t)),40,24);
+ const earBase=headY+.35;softEar(m,-1,s,earBase);softEar(m,1,s,earBase-.015);
+ // A single cream-colored muzzle volume flows into two rounded cheek shapes.
+ const muzzleY=headY-.19;
+ const muzzle=unionField([[[0,muzzleY,.47],[.345,.225,.19]],[[-.24,muzzleY+.04,.42],[.25,.205,.18]],[[.24,muzzleY+.04,.42],[.25,.205,.18]]],.085);
+ implicit(m,muzzle,[-.61,muzzleY-.32,.17],[.61,muzzleY+.33,.75],SC.cream,16);
+ for(const x of [-.30,.30]){const y=headY+.055,z=front(field,x,y);jewelEye(m,x,y,z+.011,.103,.126);}
+ const noseY=muzzleY+.065,noseZ=front(muzzle,0,noseY);
+ m.sphere([0,noseY,noseZ+.023],[.093,.060,.045],SC.ink,{lat:15,lon:22});
+ littleSmile(m,0,muzzleY-.055,front(muzzle,0,muzzleY-.055)+.012,.072);
+ cheek(m,-.48,headY-.12,front(field,-.48,headY-.12)+.009,.095,.047,'#eb9a88');
+ cheek(m,.48,headY-.12,front(field,.48,headY-.12)+.009,.095,.047,'#eb9a88');
+ for(const x of [-.29,.29])paw(m,x,.115,.25,SC.coralDeep,.18);
+ for(const x of [-.24,.24])paw(m,x,.095,-.27,SC.coral,.14);
+ // Small folds give the sculpt its paper motif without hard primitive seams.
+ line(m,[[-.51,headY+.44,.258],[-.45,headY+.50,.25],[-.39,headY+.53,.22]],.012,SC.coralDeep);
+ if(s>=1){const fold=bezier([.20,.83+h,-.30],[.52,.89+h,-.47],[.82,1.17+h,-.38],[.76,1.25+h,-.19]);sweep(m,fold,t=>[.035+.11*Math.sin(PI*t),.055+.07*Math.sin(PI*t)],SC.coralDeep,20,16)}
+ if(s===2){const fold=bezier([-.37,.69,-.34],[-.91,.72,-.60],[-1.22,1.23,-.46],[-1.13,1.44,-.38]);sweep(m,fold,t=>[.025+.14*Math.sin(PI*t),.03+.10*Math.sin(PI*t)],SC.coral,23,18);}
  return m.finish();
 }
+function moonPath(cx,cy,rx,ry,roll=0,z=0){
+ return t=>{const theta=.64+(TAU-1.28)*t,v=tiltZ([rx*Math.cos(theta),ry*Math.sin(theta),0],roll);return [cx+v[0],cy+v[1],z+.025*Math.sin(TAU*t)];};
+}
+function moonRadius(t,r=.34){const a=Math.sin(PI*t);return [.018+r*a**.82*(.85+.15*Math.sin(PI*t)),.025+(r*1.11)*a**.87]}
+function moonFaceAt(path,rad,t,dx=0,dy=0){
+ const p=path(t),[r,rz]=rad(t);return [p[0]+dx,p[1]+dy,p[2]+rz*Math.sqrt(Math.max(.10,1-(dx*dx+dy*dy)/(r*r)))];
+}
+function softWing(m,a,b,c,d,col,scale=.2){
+ const p=bezier(a,b,c,d);sweep(m,p,t=>[.018+scale*Math.sin(PI*t)**.73,.022+scale*.53*Math.sin(PI*t)**.80],col,28,22);
+}
+// Night-shadow creature: a rounded crescent sculpture with asymmetric eyes,
+// smooth sage crest and tiny rounded feet.
 function kuropo(s){
- const m=meshBuilder(),cy=1.14+s*.13,rx=.84+s*.07,ry=.86+s*.13;
- m.polygon(crescent(.0,cy,rx,ry,.52),.73,-.02,DARK,'#485658',{bevel:.13});
- if(s>=1){
-  m.polygon([[-.67,cy-.02],[-1.02-s*.08,cy+.13],[-.90,cy-.50],[-.20,cy-.56],[.05,cy-.32]],.25,-.32,SAGE,'#688580',{yaw:.2,bevel:.07});
-  if(s===2)m.polygon([[-.70,cy+.27],[-1.28,cy+.28],[-1.00,cy-.36],[-.63,cy-.62],[-.18,cy-.48]],.24,-.42,DARK,SAGE,{bevel:.04,yaw:.15});
- }
- const crestPts=[[.04,cy+ry-.07,0],[-.01,cy+ry+.13,-.01],[-.16,cy+ry+.28,-.015],[-.36,cy+ry+.27,-.02],[-.46,cy+ry+.15,.01],[-.39,cy+ry+.05,.055]];
- for(let i=0;i<crestPts.length-1;i++){const r=.115-(i*.005);m.tube(crestPts[i],crestPts[i+1],r,r-.006,i>=3?CREAM:SAGE,12);m.sphere(crestPts[i], [r,r,r],i>=4?CREAM:SAGE,{lat:8,lon:12});}
- m.sphere(crestPts.at(-1),[.085,.085,.085],CREAM,{lat:8,lon:12});
- eye(m,-.43,cy+.10,.396,.155,GOLD);eye(m,-.18,cy+.38,.398,.092,GOLD);
- eye(m,-.43,cy+.10,.440,.054,INK);eye(m,-.18,cy+.38,.432,.035,INK);
- const legY=cy-ry+.01;
- feet(m,s===0?[[-.12,Math.max(.08,legY-.15),0]]:[[-.31,Math.max(.06,legY-.19),.05],[.06,Math.max(.06,legY-.19),-.03]],'#69584a');
+ const m=meshBuilder(),cy=1.16+s*.10,rx=.57+s*.045,ry=.69+s*.075,rad=t=>moonRadius(t,.36+s*.025),path=moonPath(.00,cy,rx,ry,-.09);
+ sweep(m,path,rad,t=>MIX(SC.dark,SC.darkLow,.10+.19*smooth(.42,.90,t)),46,28);
+ // Soft curled crest, related to the original sage curl motif.
+ const a=path(.20),crest=bezier([a[0]+.04,a[1]+.11,-.01],[a[0]+.04,a[1]+.54+s*.04,-.04],[a[0]-.55,a[1]+.52+s*.08,.01],[a[0]-.43,a[1]+.24,.055]);
+ sweep(m,crest,t=>[.024+.135*Math.sin(PI*t)**.66,.021+.11*Math.sin(PI*t)**.74],t=>MIX(SC.sage,SC.cream,smooth(.76,.92,t)),34,24);
+ const e1=moonFaceAt(path,rad,.49,-.035,.015),e2=moonFaceAt(path,rad,.36,.04,.01);
+ goldEye(m,e1[0],e1[1],e1[2]+.01,.145,.157);goldEye(m,e2[0],e2[1],e2[2]+.012,.098,.105);
+ const smile=moonFaceAt(path,rad,.60,.025,.01);littleSmile(m,smile[0],smile[1],smile[2]+.032,.053);
+ const c=moonFaceAt(path,rad,.53,-.13,-.08);cheek(m,c[0],c[1],c[2]+.007,.073,.034,'#bd8d78');
+ const low=path(.80);for(const x of [-.31,-.05]){m.sphere([x,.20+s*.018,-.015],[.06,.18,.075],'#90775b',{lat:12,lon:16});paw(m,x,.072+s*.018,.035,'#927b5e',.11);}
+ if(s>=1)softWing(m,[-.54,cy+.08,-.25],[-1.04-s*.08,cy+.15,-.32],[-1.03,cy-.46,-.22],[-.37,cy-.47,-.12],SC.sage,.21+s*.02);
+ if(s===2)softWing(m,[-.41,cy+.13,-.38],[-1.16,cy+.45,-.48],[-1.18,cy-.43,-.38],[-.45,cy-.59,-.18],SC.dark,.24);
  return m.finish();
 }
-function cloth(m,cx,y,z,w,d){
- // A gently draped, folded paper cloth, visible from front and rear.
- const N=12,M=8;
- function pos(i,j){const u=i/N*2-1,v=j/M*2-1;return [cx+u*w,y-.21*Math.abs(u)+.05*Math.sin(v*PI*1.3+u*2)-.07*Math.abs(v),z+v*d];}
- for(let i=0;i<N;i++)for(let j=0;j<M;j++){
-  const a=pos(i,j),b=pos(i+1,j),c=pos(i+1,j+1),d1=pos(i,j+1),col=(i>=3&&i<=6&&j>=2&&j<=4)?NAVY:CREAM;
-  m.tri(a,d1,c,col);m.tri(a,c,b,col);const back=[0,-.025,0];m.tri(add(a,back),add(c,back),add(d1,back),'#d7bd95');m.tri(add(a,back),add(b,back),add(c,back),'#d7bd95');
+// A soft, draped cap with rounded-square perimeter, thickness, and a single
+// inlaid indigo cloth swatch. Neither a flat plane nor a sharp cardboard box.
+function softCloth(m,center,w,d,stage){
+ const N=14,R=40;
+ function pt(r,k,under=false){const a=TAU*k/R,u=Math.sign(Math.cos(a))*Math.abs(Math.cos(a))**.57*r,v=Math.sign(Math.sin(a))*Math.abs(Math.sin(a))**.57*r;
+  const y=center[1]-.12*r*r+.045*u-.05*v-.045*(Math.max(0,-u)*r)**2-.18*Math.max(0,v)**2*smooth(.50,.96,r)+.030*Math.sin(v*3.1+u*.8);
+  return [center[0]+w*u,y+(under?-.035:0),center[2]+d*v];}
+ function normal(r,k,under=false){const dr=sub(pt(clamp(r+.004,0,1),k,under),pt(clamp(r-.004,0,1),k,under)),dt=sub(pt(r,k+.02,under),pt(r,k-.02,under));let n=unit(cross(dt,dr));if(length(n)<.01)n=[0,1,0];if(n[1]<0)n=mul(n,-1);return under?mul(n,-1):n;}
+ const paint=p=>{const u=(p[0]-center[0])/w,v=(p[2]-center[2])/d;const patch=smooth(.02,.09,u)*smooth(.73,.65,u)*smooth(-.05,.06,v)*smooth(.68,.58,v);return MIX(SC.cream,SC.navy,patch);};
+ for(const under of [false,true])for(let i=0;i<N;i++)for(let k=0;k<R;k++){
+  const a=i/N,b=(i+1)/N,p=pt(a,k,under),q=pt(b,k,under),r=pt(b,k+1,under),s=pt(a,k+1,under),np=normal(a,k,under),nq=normal(b,k,under),nr=normal(b,k+1,under),ns=normal(a,k+1,under),col=under?SC.creamShadow:paint;
+  m.tri(p,q,r,col,[np,nq,nr]);m.tri(p,r,s,col,[np,nr,ns]);
  }
- for(let j=0;j<M;j++)for(const i of [0,N]){const a=pos(i,j),b=pos(i,j+1);m.tube(a,b,.014,.014,'#bfa785',5)}
+ for(let k=0;k<R;k++){const a=pt(1,k),b=pt(1,k+1),c=pt(1,k+1,true),d=pt(1,k,true);m.tri(a,b,c,SC.creamShadow);m.tri(a,c,d,SC.creamShadow);}
 }
 function mokuru(s){
- const m=meshBuilder(),w=1+s*.13,y=.86+s*.09;
- m.sphere([0,y,.0],[.84*w,.66,.59],GOLD);
- m.sphere([-.57*w,y+.22,0],[.46,.52,.47],GOLD);m.sphere([.50*w,y+.23,-.04],[.48,.49,.49],GOLD);m.sphere([.01,y+.41,-.05],[.48,.44,.49],GOLD);
- // Cloud-puff cheeks have hand-drawn, rounded visual weight on both sides.
- m.sphere([-.61*w,y-.05,.32],[.41,.34,.34],CREAM);m.sphere([.58*w,y-.03,.31],[.41,.35,.35],CREAM);
- m.sphere([-.40*w,y-.29,.42],[.35,.22,.28],CREAM);m.sphere([.38*w,y-.29,.42],[.35,.23,.25],CREAM);
- m.sphere([0,y-.25,.48],[.37,.25,.23],GOLD);
- eye(m,-.21,y+.19,.587,.060);eye(m,.19,y+.19,.590,.056);
- m.stroke([[-.07,y-.016,.707],[0,y-.05,.713],[.075,y-.018,.707]],.018,'#7c5e34');
- feet(m,[[-.43,.11,.28],[.04,.11,.35],[.45,.11,.14]],'#c5943d');
- // Little back curl and a crooked patch cloth cap.
- m.sphere([.76*w,y+.01,-.28],[.43,.27,.35],NAVY,{angle:.38});
- m.tube([.02,y+.60,-.02],[-.06,y+.97-s*.02,-.02],.11,.055,GOLD,9);
- cloth(m,-.03,y+1.00+s*.05,-.06,.64+s*.19,.48+s*.065);
- if(s===2){m.sphere([-.87,y+.08,-.22],[.39,.32,.34],GOLD);m.sphere([.89,y+.20,-.28],[.35,.28,.29],CREAM);}
+ const m=meshBuilder(),y=.88+s*.06,w=1+s*.11;
+ const body=unionField([[[0,y,-.045],[.66*w,.54,.54]],[[-.56*w,y+.06,-.02],[.46,.49,.49]],[[.51*w,y+.085,-.05],[.45,.48,.48]],[[-.10,y+.35,-.05],[.51,.43,.47]],[[0,y-.20,.14],[.61*w,.34,.44]]],.14);
+ const color=p=>{
+  const [x,yy,z]=p,frontness=smooth(-.12,.24,z),left=Math.hypot((x+.50*w)/.40,(yy-y+.065)/.34),right=Math.hypot((x-.50*w)/.40,(yy-y+.055)/.34);
+  const cheek=Math.max(smooth(1.05,.84,left),smooth(1.05,.84,right))*frontness;
+  const bottom=smooth(y-.14,y-.36,yy)*smooth(.15,.37,Math.abs(x))* .76;
+  const c=MIX(SC.gold,SC.cream,Math.max(cheek,bottom));return MIX(c,SC.goldLow,.13*smooth(y+.20,y-.40,yy));
+ };
+ implicit(m,body,[-1.19*w,.16,-.69],[1.16*w,y+.93,.69],color,28);
+ for(const x of [-.22,.22]){const yy=y+.16,z=front(body,x,yy);jewelEye(m,x,yy,z+.011,.079,.107);}
+ for(const sign of [-1,1]){
+   const points=[];for(let k=0;k<=14;k++){const t=k/14,a=.15+t*TAU*.82,r=.13*(1-.78*t),xx=sign*(.60*w+r*Math.cos(a)),yy=y-.03+r*Math.sin(a);points.push([xx,yy,front(body,xx,yy)+.016]);}
+   sweep(m,t=>{const n=clamp(t,0,1)*14,i=Math.min(13,Math.floor(n));return add(points[i],mul(sub(points[i+1],points[i]),n-i));},t=>[.011,.011],'#c99257',17,8);
+ }
+ const yy=y-.045;littleSmile(m,0,yy,front(body,0,yy)+.023,.085);
+ for(const x of [-.37,.37]){const yy=y+.025;cheek(m,x,yy,front(body,x,yy)+.004,.075,.037,'#e8a77c');}
+ for(const x of [-.43,0,.43]){const cy=y-(x===0?.54:.45);m.sphere([x*w,cy,.20],[.17,.215,.20],SC.gold,{lat:14,lon:20});}for(const x of [-.27,.27])m.sphere([x*w,y-.43,-.23],[.13,.16,.16],SC.goldLow,{lat:12,lon:16});
+ const tail=bezier([.52*w,y-.09,-.28],[.96*w,y-.05,-.32],[1.00*w,y+.46,-.29],[.86*w,y+.51,-.22]);sweep(m,tail,t=>[.015+.19*Math.sin(PI*t),.025+.14*Math.sin(PI*t)],SC.navy,30,22);
+ // Hat is placed against the sculpt, with the brim drooping visibly.
+ softCloth(m,[-.045,y+.845,.015],.76+s*.12,.66+s*.055,s);
  return m.finish();
 }
-function fan(m,cx,cy,cz,r,leaves){
- const start=-.64,end=1.18;
- for(let i=0;i<leaves;i++){const a=start+(end-start)*i/leaves,b=start+(end-start)*(i+1)/leaves,mid=(a+b)/2;
-  const u=[cx+r*Math.cos(a),cy+r*Math.sin(a),cz+.06],v=[cx+r*1.05*Math.cos(mid),cy+r*1.05*Math.sin(mid),cz+.22],w=[cx+r*Math.cos(b),cy+r*Math.sin(b),cz+.06],o=[cx,cy,cz-.08],col=i%2===0?CREAM:LILAC;
-  m.tri(o,u,v,col);m.tri(o,v,w,i%2===0?'#ead3b5':PLUM);
-  const q=[0,0,-.045];m.tri(add(o,q),add(v,q),add(u,q),col);m.tri(add(o,q),add(w,q),add(v,q),col);
-  m.tube(u,v,.013,.013,PLUM,5);m.tube(v,w,.013,.013,PLUM,5);
- }
-}
 function yurane(s){
- const m=meshBuilder(),cy=1.14+s*.095,rx=.82+s*.06,ry=.83+s*.08;
- // Rotated crescent: the left horn sweeps upward, a real fan sits behind.
- const pts=crescent(0,cy,rx,ry,.42).map(([x,y])=>{const v=tiltZ([x,y-cy,0],.67);return [v[0],v[1]+cy]});
- fan(m,.22,cy-.21,-.34,1.05+s*.23,3+s);
- m.polygon(pts,.58,.055,LILAC,PLUM,{bevel:.075});
- m.sphere([-.44,cy-.12,.364],[.17,.095,.035],'#d892a8',{lat:7,lon:12});
- eye(m,-.34,cy+.07,.389,.12,INK,true);
- m.stroke([[-.18,cy-.12,.397],[-.12,cy-.15,.399],[-.06,cy-.11,.397]],.019,PLUM);
- feet(m,[[-.38,.15,.07],[.06,.14,.05]],PLUM);
+ const m=meshBuilder(),cy=1.23+s*.075,rad=t=>moonRadius(t,.31+s*.021),path=moonPath(0,cy,.59+s*.043,.64+s*.045,.55,.03);
+ // Rounded fold-petal fan, visible from behind instead of a flat wedge.
+ const blades=4+s;for(let i=0;i<blades;i++){
+  const a=-.45+1.80*i/(blades-1),len=.91+s*.15-(i===0?.08:0);
+  const root=[.15,cy-.26,-.27],end=[root[0]+len*Math.cos(a),root[1]+len*Math.sin(a),-.26-.12*Math.sin(a)];
+  const mid1=add(root,mul(sub(end,root),.31)),mid2=add(root,mul(sub(end,root),.72));mid1[2]-=.12;mid2[2]+=.10;
+  softWing(m,root,mid1,mid2,end,i%2===0?SC.cream:SC.plum,.18+s*.017);
+ }
+ sweep(m,path,rad,t=>MIX(SC.lilac,SC.plum,.09+.10*smooth(.68,1,t)),46,28);
+ const p=moonFaceAt(path,rad,.39,.005,.005);
+ // Sleepy curved eyes and tiny sculpted blush, a signature of Yurane.
+ const eye=bezier([p[0]-.108,p[1]+.012,p[2]+.015],[p[0]-.046,p[1]-.065,p[2]+.039],[p[0]+.045,p[1]-.065,p[2]+.039],[p[0]+.108,p[1]+.012,p[2]+.015]);
+ sweep(m,eye,t=>[.016+.004*Math.sin(PI*t),.016],SC.ink,16,12);
+ const cheekP=moonFaceAt(path,rad,.45,-.08,-.025);cheek(m,cheekP[0],cheekP[1],cheekP[2]+.01,.095,.049,'#e2a0b9');
+ const mouth=moonFaceAt(path,rad,.50,.06,.03);littleSmile(m,mouth[0],mouth[1],mouth[2]+.018,.057);
+ for(const x of [-.43,-.10]){m.sphere([x,.35+s*.03,.035],[.106,.22,.14],SC.plum,{lat:14,lon:20});paw(m,x,.19+s*.03,.055,SC.plum,.13);}
  return m.finish();
 }
 const MAKERS={orika,kuropo,mokuru,yurane},cache=new Map();
@@ -192,8 +281,8 @@ const fragSrc=`
 precision mediump float;
 varying vec3 vN,vC,vP;
 void main(){vec3 n=normalize(vN);vec3 light=normalize(vec3(-.48,.82,.57));
-float lam=max(dot(n,light),0.);float shade=.69+.35*lam;float rim=pow(1.-max(n.z,0.),2.)*.035;
-vec3 c=vC*shade+vec3(.045,.035,.025)*lam+rim;
+float lam=max(dot(n,light),0.);float fill=max(dot(n,normalize(vec3(.68,.17,.68))),0.);float shade=.57+.35*lam+.16*fill+.055*max(n.y,0.);float rim=pow(1.-max(n.z,0.),3.)*.035;float spec=pow(max(dot(n,normalize(light+vec3(0.,0.,1.))),0.),26.)*.09;
+vec3 c=vC*shade+vec3(.035,.025,.018)*lam+vec3(spec+rim);
 gl_FragColor=vec4(clamp(c,0.,1.),1.);}
 `;
 function webGLRenderer(canvas,model){
@@ -222,9 +311,9 @@ function canvasRenderer(canvas,model){
   function project(q){
    const x=data[q]/dim,y=data[q+1]*v.squash-.98,z=data[q+2]/dim,xx=x*cy+z*sy,zz=-x*sy+z*cy;
    const ny=data[q+4],nx=data[q+3]*cy+data[q+5]*sy,nz0=-data[q+3]*sy+data[q+5]*cy,nyp=ny*cp-nz0*sp,nzp=ny*sp+nz0*cp;
-   const l=Math.max(0,nx*light[0]+nyp*light[1]+nzp*light[2]),f=.69+.35*l,rim=(1-Math.max(nzp,0))**2*.035;
+   const l=Math.max(0,nx*light[0]+nyp*light[1]+nzp*light[2]),fill=Math.max(0,nx*.696+nyp*.174+nzp*.696),f=.57+.35*l+.16*fill+.055*Math.max(nyp,0),rim=(1-Math.max(nzp,0))**3*.035,spec=Math.max(0,nx*(-.276)+nyp*.472+nzp*.837)**26*.09;
    return [w*.5+xx*k,h*.5-(y*cp-zz*sp+v.hop+.02)*k,y*sp+zz*cp,
-    255*clamp(data[q+6]*f+.045*l+rim,0,1),255*clamp(data[q+7]*f+.035*l+rim,0,1),255*clamp(data[q+8]*f+.025*l+rim,0,1)];
+    255*clamp(data[q+6]*f+.035*l+rim+spec,0,1),255*clamp(data[q+7]*f+.025*l+rim+spec,0,1),255*clamp(data[q+8]*f+.018*l+rim+spec,0,1)];
   }
   for(let i=0;i<data.length;i+=27){
    const a=project(i),b=project(i+9),c=project(i+18),area=(b[1]-c[1])*(a[0]-c[0])+(c[0]-b[0])*(a[1]-c[1]);
@@ -254,9 +343,9 @@ function mount(el){
  try{renderer=webGLRenderer(canvas,model)}catch(e){try{const c=canvas.cloneNode(true);canvas.replaceWith(c);canvas=c;renderer=canvasRenderer(canvas,model);mode='canvas'}catch{renderer={draw(){},dispose(){}};mode='none';el.querySelector('[data-tp3d-action="toggle"]')?.setAttribute('hidden','');el.querySelector('.tp-3d-gesture')?.setAttribute('hidden','');}}
  el.dataset.mode=mode==='none'?'illustration':'model';el.dataset.renderer=mode;if(mode==='none')el.querySelector('.tp-gesture-status').textContent='イラスト表示・タップでなでる';
  const status=el.querySelector('.tp-gesture-status'),fx=el.querySelector('.tp-pet-effect');
- let yaw=-.22,pitch=.04,hop=0,squash=1,height=3.30,raf=0,last=0,anim=null,drag=null,disposed=false,effectTimer=0;
+ let yaw=-.20,pitch=.19,hop=0,squash=1,height=3.30,raf=0,last=0,anim=null,drag=null,disposed=false,effectTimer=0;
  const draw=()=>{if(disposed||el.dataset.mode!=='model'||!canvas.clientWidth||!canvas.clientHeight)return;renderer.draw({yaw,pitch,hop,squash,height});};
- function resize(){const b=canvas.getBoundingClientRect(),dpr=mode==='webgl'?Math.min(2,globalThis.devicePixelRatio||1):Math.min(globalThis.devicePixelRatio||1,1.3,480/Math.max(1,b.width,b.height));if(!b.width||!b.height)return;canvas.width=Math.max(1,Math.round(b.width*dpr));canvas.height=Math.max(1,Math.round(b.height*dpr));draw();}
+ function resize(){const b=canvas.getBoundingClientRect(),dpr=mode==='webgl'?Math.min(2,globalThis.devicePixelRatio||1):Math.min(globalThis.devicePixelRatio||1,1.3,620/Math.max(1,b.width,b.height));if(!b.width||!b.height)return;canvas.width=Math.max(1,Math.round(b.width*dpr));canvas.height=Math.max(1,Math.round(b.height*dpr));draw();}
  function loop(t){raf=0;if(disposed||!el.isConnected){controller.dispose();return;}last=t;if(!anim){draw();return;}
   const p=Math.min(1,(t-anim.start)/anim.duration),ease=1-Math.pow(1-p,3);
   if(anim.kind==='turn'){yaw=anim.from+(anim.to-anim.from)*ease;pitch=anim.pitchFrom+(anim.pitchTo-anim.pitchFrom)*ease;}
@@ -277,7 +366,7 @@ function mount(el){
   if(status)status.textContent=isModel?'イラスト表示':'ドラッグして360°回転';
  }
  function action(e){const b=e.target.closest?.('[data-tp3d-action]');if(!b||b.disabled)return;
-  switch(b.dataset.tp3dAction){case 'left':turn((anim?.kind==='turn'?anim.to:yaw)-PI/4);break;case 'right':turn((anim?.kind==='turn'?anim.to:yaw)+PI/4);break;case 'tilt':turn(yaw,pitch<.24?.38:.04);break;case 'reset':turn(yaw+Math.atan2(Math.sin(-.22-yaw),Math.cos(-.22-yaw)),.04);break;case 'pet':react('pet');break;case 'play':react('play');break;case 'toggle':toggle();break;}
+  switch(b.dataset.tp3dAction){case 'left':turn((anim?.kind==='turn'?anim.to:yaw)-PI/4);break;case 'right':turn((anim?.kind==='turn'?anim.to:yaw)+PI/4);break;case 'tilt':turn(yaw,pitch<.28?.41:.19);break;case 'reset':turn(yaw+Math.atan2(Math.sin(-.20-yaw),Math.cos(-.20-yaw)),.19);break;case 'pet':react('pet');break;case 'play':react('play');break;case 'toggle':toggle();break;}
  }
  function down(e){if(e.button!==0&&e.pointerType==='mouse')return;if(anim){anim=null;hop=0;squash=1;}drag={id:e.pointerId,x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,moved:false};try{canvas.setPointerCapture(e.pointerId)}catch{};}
  function move(e){if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.lastX,dy=e.clientY-drag.lastY;drag.lastX=e.clientX;drag.lastY=e.clientY;
@@ -286,7 +375,7 @@ function mount(el){
  function up(e){if(!drag||drag.id!==e.pointerId)return;const tap=!drag.moved;drag=null;try{canvas.releasePointerCapture(e.pointerId)}catch{};if(tap)react('pet');}
  function cancel(){drag=null;}
  function key(e){if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' ','Enter','Home'].includes(e.key))return;e.preventDefault();
-  if(e.key==='ArrowLeft')turn(yaw-PI/8);if(e.key==='ArrowRight')turn(yaw+PI/8);if(e.key==='ArrowUp')turn(yaw,clamp(pitch+.14,-.24,.43));if(e.key==='ArrowDown')turn(yaw,clamp(pitch-.14,-.24,.43));if(e.key==='Home')turn(-.22,.04);if(e.key===' '||e.key==='Enter')react('pet');
+  if(e.key==='ArrowLeft')turn(yaw-PI/8);if(e.key==='ArrowRight')turn(yaw+PI/8);if(e.key==='ArrowUp')turn(yaw,clamp(pitch+.14,-.24,.43));if(e.key==='ArrowDown')turn(yaw,clamp(pitch-.14,-.24,.43));if(e.key==='Home')turn(-.20,.14);if(e.key===' '||e.key==='Enter')react('pet');
  }
  const ro=typeof ResizeObserver==='function'?new ResizeObserver(resize):null;ro?.observe(canvas);globalThis.addEventListener?.('resize',resize);
  el.addEventListener('click',action);canvas.addEventListener('pointerdown',down);canvas.addEventListener('pointermove',move);canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',cancel);canvas.addEventListener('keydown',key);

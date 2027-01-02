@@ -118,3 +118,9 @@
 }
 @media(max-width:380px){.trackpet-host .tp-home{grid-template-columns:92px minmax(0,1fr);gap:9px}.trackpet-host .tp-invite{grid-template-columns:minmax(0,1fr) 93px}.trackpet-host .tp-card{border-radius:15px}.trackpet-host .tp-evolution{gap:5px}.trackpet-host .tp-evolution-cell{padding:6px}.trackpet-host .tp-evolution-cell small{font-size:.8125rem}.trackpet-host .tp-view-toolbar{align-items:flex-start}.trackpet-host .tp-gesture-status{max-width:55%}}
 @media(prefers-reduced-motion:reduce){.trackpet-host .tp-pet-effect.tp-show-effect{animation:none}.trackpet-host .tp-illustration-bounce .tp-3d-fallback{animation:none}}
+
+/* Sculpted figures are seated in the scene instead of hovering above its floor. */
+.trackpet-host .tp-3d-view[data-mode="model"] .tp-scene-shadow{bottom:19.2%;width:33%;height:5%;background:#23342999;filter:blur(7px);opacity:.57}
+.trackpet-host .tp-3d-view[data-mode="model"][data-species="kuropo"] .tp-scene-shadow{width:23%}
+.trackpet-host .tp-3d-view[data-mode="model"][data-species="mokuru"] .tp-scene-shadow{width:38%}
+.trackpet-host .tp-3d-view[data-mode="model"][data-stage="2"] .tp-scene-shadow{width:40%}
