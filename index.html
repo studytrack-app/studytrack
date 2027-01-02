@@ -103,6 +103,7 @@ header{position:relative;padding-top:16px;padding-bottom:16px}header .pill-label
 #studyRangeReset{margin-top:8px}
 @media(max-width:480px){.study-month-grid{gap:4px}.study-month-grid .month-day{min-height:53px}.study-month-grid .month-day small{font-size:10px}}
 </style><link rel="canonical" href="https://studytrack-app.github.io/studytrack/"><meta name="robots" content="index,follow"><meta property="og:type" content="website"><meta property="og:locale" content="ja_JP"><meta property="og:image" content="https://studytrack-app.github.io/studytrack/icon.svg"><meta name="twitter:card" content="summary"><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"StudyTrack","alternateName":"スタディトラック","url":"https://studytrack-app.github.io/studytrack/","applicationCategory":"EducationalApplication","operatingSystem":"Web browser","inLanguage":"ja","description":"勉強時間、模試、志望校、学習計画、暗記カード、復習を記録する無料の受験生向けWebアプリ。","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"}}</script>
+<link rel="stylesheet" href="./trackpet.css?v=1">
 </head><body>
 <div id="loginGate"><div class="gate-card">
 <div class="gate-brand">📘 StudyTrack</div><p class="gate-sub">毎日の積み重ねを、志望校合格につなげよう。</p>
@@ -112,9 +113,9 @@ header{position:relative;padding-top:16px;padding-bottom:16px}header .pill-label
 <label for="gateEmail">メールアドレス</label><input id="gateEmail" type="email" autocomplete="email" placeholder="メールアドレス">
 <label for="gatePassword">パスワード</label><input id="gatePassword" type="password" autocomplete="current-password" placeholder="8文字以上">
 <button type="button" class="primary" id="gateSubmit">ログイン</button>
-<p class="notice" id="gateStatus" role="status">ログイン状態を確認しています…</p><section id="publicIntro" style="margin:16px 0;padding:14px;border:1px solid #94a3b855;border-radius:12px"><strong>毎日の努力を、見える成長に。</strong><p class="muted">勉強時間・模試の点数や偏差値・志望校・学習計画・暗記カード・復習をひとつに。受験生のための無料学習管理アプリです。</p><button type="button" class="secondary" id="installHelp">アプリとして使う</button><button type="button" class="secondary" id="shareApp">友達に紹介</button><p id="installGuide" class="muted" hidden>iPhone・iPad：Safariの共有ボタンから「ホーム画面に追加」。Android：ブラウザのメニューからアプリをインストール。</p><p id="shareResult" class="muted" role="status"></p><details class="coach-demo" id="coachDemo"><summary>登録なしで学習コーチを体験する</summary><p class="muted">サンプル模試：英語55/100（目標80%）、数学40/100（目標70%）、国語78/100（目標80%）。架空の得点です。入力データは保存されません。</p><label for="demoMinutes">1日あたりの学習時間</label><select id="demoMinutes"><option value="30">30分</option><option value="60" selected>60分</option><option value="90">90分</option><option value="120">120分</option></select><div id="demoOutput" class="coach-demo-output" aria-live="polite"></div><p class="muted">ログイン後は自分の得点を登録し、7日間の計画を作成できます。</p></details><div class="study-shop-box"><p><strong>受験プランナー（有料）</strong><br>PDF8ページ＋Excel4シート。アプリは引き続き無料です。</p><a class="study-shop-link" href="https://studytrack-store.booth.pm/items/9606507" target="_blank" rel="noopener noreferrer">BOOTHで購入する</a><br><a class="muted" href="./study-resources.html">内容・無料サンプルを見る</a></div></section><button class="secondary" id="gateTheme" type="button">ダークモード</button>
+<p class="notice" id="gateStatus" role="status">ログイン状態を確認しています…</p><section id="publicIntro" style="margin:16px 0;padding:14px;border:1px solid #94a3b855;border-radius:12px"><strong>毎日の努力を、見える成長に。</strong><div class="tp-gate-intro"><div><strong>まいにちの庭</strong><p>日々の学習を記録して、オリジナルの生き物を育てよう。</p></div><img src="./pet-art/orika-1.webp" alt="オリカ" width="76" height="76"><img src="./pet-art/mokuru-1.webp" alt="モクル" width="76" height="76"></div><p class="muted">勉強時間・模試の点数や偏差値・志望校・学習計画・暗記カード・復習をひとつに。受験生のための無料学習管理アプリです。</p><button type="button" class="secondary" id="installHelp">アプリとして使う</button><button type="button" class="secondary" id="shareApp">友達に紹介</button><p id="installGuide" class="muted" hidden>iPhone・iPad：Safariの共有ボタンから「ホーム画面に追加」。Android：ブラウザのメニューからアプリをインストール。</p><p id="shareResult" class="muted" role="status"></p><details class="coach-demo" id="coachDemo"><summary>登録なしで学習コーチを体験する</summary><p class="muted">サンプル模試：英語55/100（目標80%）、数学40/100（目標70%）、国語78/100（目標80%）。架空の得点です。入力データは保存されません。</p><label for="demoMinutes">1日あたりの学習時間</label><select id="demoMinutes"><option value="30">30分</option><option value="60" selected>60分</option><option value="90">90分</option><option value="120">120分</option></select><div id="demoOutput" class="coach-demo-output" aria-live="polite"></div><p class="muted">ログイン後は自分の得点を登録し、7日間の計画を作成できます。</p></details><div class="study-shop-box"><p><strong>受験プランナー（有料）</strong><br>PDF8ページ＋Excel4シート。アプリは引き続き無料です。</p><a class="study-shop-link" href="https://studytrack-store.booth.pm/items/9606507" target="_blank" rel="noopener noreferrer">BOOTHで購入する</a><br><a class="muted" href="./study-resources.html">内容・無料サンプルを見る</a></div></section><button class="secondary" id="gateTheme" type="button">ダークモード</button>
 </div></div>
-<header><div><h1><span class="brand-mark">S</span>StudyTrack <span class="pill-label">3.3</span></h1><p>学習の記録・計画・復習</p></div><button class="secondary" id="themeToggle" type="button">ダークモード</button></header>
+<header><div><h1><span class="brand-mark">S</span>StudyTrack <span class="pill-label">3.4</span></h1><p>学習の記録・計画・復習</p></div><button class="secondary" id="themeToggle" type="button">ダークモード</button></header>
 <main class="wrap">
 <div class="card" id="cloudCard"><div class="cloud-tools"><details id="accountDetails"><summary>アカウント・同期</summary>
   <p class="muted">ログインすると、iPadとスマホで同じStudyTrackデータを使えます。</p>
@@ -132,13 +133,14 @@ header{position:relative;padding-top:16px;padding-bottom:16px}header .pill-label
   <button id="legacyHint" class="secondary" hidden>以前の端末記録を復元</button></details><p class="notice" id="syncStatus" role="status">未ログインです。今の記録はこの端末に保存されています。</p></div>
 </div>
 
-<nav class="tabs" id="desktopNav" aria-label="学習メニュー"><div class="nav-group">ホーム</div><button class="active" data-tab="home" aria-current="page">ホーム</button><div class="nav-group">学習</div><button data-tab="coach">学習コーチ</button><button data-tab="plan">学習計画</button><button data-tab="study">勉強記録</button><button data-tab="review">復習管理</button><button data-tab="words">暗記カード</button><div class="nav-group">分析・目標</div><button data-tab="mock">模試記録</button><button data-tab="goal">志望校・入試</button><button data-tab="stats">分析・グラフ</button><div class="nav-group">設定</div><button data-tab="friends">フレンド</button><button data-tab="backup">データ管理</button></nav>
+<nav class="tabs" id="desktopNav" aria-label="学習メニュー"><div class="nav-group">ホーム</div><button class="active" data-tab="home" aria-current="page">ホーム</button><button data-tab="pet">まいにちの庭</button><div class="nav-group">学習</div><button data-tab="coach">学習コーチ</button><button data-tab="plan">学習計画</button><button data-tab="study">勉強記録</button><button data-tab="review">復習管理</button><button data-tab="words">暗記カード</button><div class="nav-group">分析・目標</div><button data-tab="mock">模試記録</button><button data-tab="goal">志望校・入試</button><button data-tab="stats">分析・グラフ</button><div class="nav-group">設定</div><button data-tab="friends">フレンド</button><button data-tab="backup">データ管理</button></nav>
 <section id="home" class="panel active">
  <div class="page-heading"><div><p class="eyebrow" id="homeDate"></p><h2>今日の学習</h2></div><button class="secondary" id="homeCoach" type="button">学習コーチ</button></div>
  <div class="home-overview">
   <div class="card today-card"><div class="section-title"><h3>今日の勉強時間</h3><span class="pill-label">記録</span></div><div class="metric" id="todayTotal">0分</div><div id="dailyProgress" class="muted">目標を設定すると進捗が表示されます。</div><div class="bar"><span id="dailyProgressBar" style="width:0%"></span></div><div class="target-inline"><label for="dailyTarget">今日の目標（分）</label><input id="dailyTarget" type="number" min="1" max="1440" step="1"><button class="secondary" type="button" id="saveDailyTarget">保存</button></div><button class="primary full-width" type="button" id="homeStartStudy">勉強タイマーを開く</button></div>
   <div class="card hero exam-hero"><div><div class="muted">次の試験まで</div><div class="metric" id="countdownDays">—</div><h2 id="countdownName">試験日を登録しよう</h2><p id="countdownDate"></p><button class="secondary" id="jumpExam">試験日程を管理</button></div></div>
  </div>
+ <div id="studyPetHome" class="trackpet-host" aria-label="まいにちの庭"></div>
  <div class="study-quick-actions"><button class="primary" id="homeQuickRecord" type="button">勉強時間を記録</button><button class="secondary" id="homeCalendar" type="button">学習カレンダー</button></div>
  <div class="card coach-card today-tasks"><div class="section-title"><h2>今日のやること</h2><button class="secondary" type="button" id="jumpPlan">学習計画へ</button></div><p id="todayTaskSummary" class="muted" aria-live="polite"></p><div id="todayTaskList"></div></div>
  <div class="card"><div class="coach-title-row"><h2>次の一歩</h2><button type="button" class="secondary" id="coachStatsJump">週間振り返り</button></div><p class="muted" id="coachFocusSummary"></p><div id="coachFocusList"></div><button class="primary" type="button" id="coachJump">自分に合う7日間の計画を作る</button></div>
@@ -146,6 +148,7 @@ header{position:relative;padding-top:16px;padding-bottom:16px}header .pill-label
  <div class="card"><h3>最近の勉強記録</h3><div id="recent"></div></div><div class="card"><h3>志望校</h3><div id="homeGoals"></div></div>
  <aside class="card study-shop-card"><div><h3>受験プランナー（有料）</h3><p class="muted">PDF8ページ＋Excel4シート。<a class="muted" href="./study-resources.html">内容・無料サンプルを見る</a></p></div><a class="study-shop-link" href="https://studytrack-store.booth.pm/items/9606507" target="_blank" rel="noopener noreferrer">BOOTHで購入する</a></aside>
 </section>
+<section id="pet" class="panel"><div id="studyPetPage" class="trackpet-host" aria-label="まいにちの庭"><p>育成機能を読み込み中です。</p></div></section>
 <section id="coach" class="panel">
  <div class="card coach-card"><div class="coach-title-row"><h2>学習コーチ</h2><span class="pill-label">無料</span></div><p>模試の科目別得点と目標から、次の7日間の学習計画を提案します。</p><p class="muted">得点率と目標の差に基づく目安です。AIによる合格判定ではありません。学校や体調、休息に合わせて無理なく調整してください。</p><p id="coachLatestMock" class="notice"></p></div>
  <div class="card"><h2>科目別の得点・目標</h2><p class="muted">各科目の最新の結果を登録できます。同じ科目を保存すると更新されます。科目別得点はこの端末にアカウントごと保存し、バックアップに含めます。クラウドには送信しません。</p>
@@ -223,6 +226,7 @@ window.STUX=(()=>{
  return {filterTasks,filterReviews,taskDay,parseCards};
 })();
 </script>
+<script src="./trackpet.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const $=id=>document.getElementById(id),today=()=>new Date().toLocaleDateString('sv-SE');
@@ -259,7 +263,22 @@ let syncJob=null;
 const key=k=>accountId?'studytrack:'+accountId+':'+k:null;
 function readArray(k){try{const v=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(v)?v:[]}catch{return []}}
 const load=k=>key(k)?readArray(key(k)):[],save=(k,v)=>{if(key(k))localStorage.setItem(key(k),JSON.stringify(v))};
-let studies=[],mocks=[],goals=[];$('studyDate').value=today();$('mockDate').value=today();
+let studies=[],mocks=[],goals=[];
+function studyPetActivity(){
+ if(!accountId)return;
+ try{localStorage.setItem(key('stPetActivityDay'),today())}catch{}
+}
+function studyPetEligible(day){
+ if(!accountId)return false;
+ let acted=false;try{acted=localStorage.getItem(key('stPetActivityDay'))===day}catch{}
+ return acted||studies.some(x=>x.date===day&&Number(x.minutes)>0)||mocks.some(x=>x.date===day);
+}
+function renderStudyPet(notice=''){
+ const pet=globalThis.TrackPet;if(!pet)return;const day=today();
+ const base={key:key('stPetProfile'),day,eligible:studyPetEligible(day),assetBase:'./pet-art/',onChange:renderStudyPet,onOpen:()=>document.querySelector('[data-tab="pet"]').click()};
+ pet.mount($('studyPetHome'),{...base,mode:'home'});pet.mount($('studyPetPage'),{...base,mode:'full',notice});
+}
+$('studyDate').value=today();$('mockDate').value=today();
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button,.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active');setNavCurrent(b.dataset.tab);render();window.scrollTo({top:0,behavior:'auto'});focusPanelHeading(b.dataset.tab);if(b.dataset.tab==='friends')friendAction('list')});
 $('addStudy').onclick=()=>{let m=Number($('minutes').value);if(!Number.isInteger(m)||m<1||!validDate($('studyDate').value))return alert('勉強時間を1分以上で入力してね。');studies.unshift({id:uid(),date:$('studyDate').value,subject:$('subject').value,minutes:m,memo:$('memo').value});save('stStudies',studies);pushOne('study_records',studyToCloud(studies[0]));$('minutes').value=$('memo').value='';render();alert('勉強記録を保存したよ！')};
@@ -287,9 +306,9 @@ function validateBackup(d){
  if(d.dailyTarget!==undefined&&(!Number.isInteger(d.dailyTarget)||d.dailyTarget<0||d.dailyTarget>1440))throw Error('invalid target');
  if(d.coachScores!==undefined&&(!Array.isArray(d.coachScores)||d.coachScores.length>STCoach.subjects.length||!d.coachScores.every(STCoach.validScore)||new Set(d.coachScores.map(x=>x.subject)).size!==d.coachScores.length))throw Error("invalid coach scores");
  if(d.coachPrefs!==undefined&&!STCoach.validPrefs(d.coachPrefs))throw Error("invalid coach preferences");
- validateExtras(d);return d;
+ if(d.trackPet!=null&&globalThis.TrackPet)globalThis.TrackPet.normalize(d.trackPet,today());validateExtras(d);return d;
 }
-const backupData=()=>({version:4,coachScores:coachScores(),coachPrefs:coachPrefs(),extra:extras(),studies,mocks,goals,subjectGoals:load('stSubjectGoals'),dailyTarget:Number((key('stDailyTarget')&&localStorage.getItem(key('stDailyTarget')))||0)});
+const backupData=()=>({version:5,trackPet:globalThis.TrackPet?.read(localStorage,key('stPetProfile'),today())||null,coachScores:coachScores(),coachPrefs:coachPrefs(),extra:extras(),studies,mocks,goals,subjectGoals:load('stSubjectGoals'),dailyTarget:Number((key('stDailyTarget')&&localStorage.getItem(key('stDailyTarget')))||0)});
 function legacyData(){return {studies:readArray('stStudies'),mocks:readArray('stMocks'),goals:readArray('stGoals'),subjectGoals:readArray('stSubjectGoals'),dailyTarget:Number(localStorage.getItem('stDailyTarget')||0)}}
 function updateLegacyButton(){const d=legacyData();const show=!!accountId&&!localStorage.getItem('studytrack:legacy-restored')&&!!(d.studies.length||d.mocks.length||d.goals.length||d.subjectGoals.length||d.dailyTarget);$('legacyImport').hidden=!show;$('legacyHint').hidden=!show}
 function restoreBackup(d){
@@ -304,7 +323,7 @@ function restoreBackup(d){
  if(d.dailyTarget&&!localStorage.getItem(key('stDailyTarget')))localStorage.setItem(key('stDailyTarget'),String(d.dailyTarget));
  const coachMerged=new Map((d.coachScores||[]).map(x=>[x.subject,x]));coachScores().forEach(x=>coachMerged.set(x.subject,x));save("stCoachScores",[...coachMerged.values()]);
  if(d.coachPrefs&&!load("stCoachPrefs").length)save("stCoachPrefs",[d.coachPrefs]);coachSetPrefsUI();clearCoachPreview();
- mergeExtras(d);render();
+ if(d.trackPet&&globalThis.TrackPet){const pet=globalThis.TrackPet,k=key('stPetProfile'),current=pet.read(localStorage,k,today());if(!pet.write(localStorage,k,pet.merge(current,d.trackPet,today())))throw Error('pet backup save failed')};mergeExtras(d);render();
 }
 $('exportData').onclick=()=>{let blob=new Blob([JSON.stringify(backupData(),null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='studytrack-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 $('importFile').onchange=async e=>{const f=e.target.files[0],owner=accountId;if(!f)return;try{if(f.size>20*1024*1024)throw Error('too large');const d=validateBackup(JSON.parse(await f.text()));if(!owner||accountId!==owner)return;if(!await initialCloudSync()||accountId!==owner)return alert("先にクラウド同期を完了してください。");if(!confirm('自分のバックアップを現在のアカウントに追加しますか？ 同じIDの記録は現在の内容を優先します。'))return;restoreBackup(d);await initialCloudSync()}catch{alert('読み込めないファイルです。StudyTrackのバックアップを選んでください。')}finally{e.target.value=''}};
@@ -581,7 +600,7 @@ function flashDue(){return load('stCards').filter(x=>x.due<=today()&&($('flashFi
 function renderFlash(){const rows=flashDue();if(!rows.some(x=>x.id===flashId)){flashId=rows[0]?.id??null;flashRevealed=false}const x=rows.find(x=>x.id===flashId);$('flashCount').textContent='今日の復習 '+rows.length+'枚';$('flashFront').textContent=x?x.front:'今日の復習は完了';$('flashBack').textContent=x&&flashRevealed?x.back:'';$('flashReveal').hidden=!x||flashRevealed;$('flashAgain').hidden=$('flashGood').hidden=!x||!flashRevealed}
 $('flashFilter').onchange=()=>{flashId=null;flashRevealed=false;renderFlash()};
 $('flashReveal').onclick=()=>{flashRevealed=true;renderFlash()};
-function scoreCard(good){if(!flashId||!flashRevealed)return;const id=flashId;flashId=null;flashRevealed=false;localChange('stCards',id,x=>{x.level=good?Math.min(5,x.level+1):0;x.due=dayOffset(good?[0,1,3,7,14,30][x.level]:1)})}
+function scoreCard(good){if(!flashId||!flashRevealed)return;const id=flashId;flashId=null;flashRevealed=false;studyPetActivity();localChange('stCards',id,x=>{x.level=good?Math.min(5,x.level+1):0;x.due=dayOffset(good?[0,1,3,7,14,30][x.level]:1)})}
 $('flashAgain').onclick=()=>scoreCard(false);$('flashGood').onclick=()=>scoreCard(true);
 function actionButton(k,id,action,label){return '<button class="secondary" data-extra="'+k+'" data-id="'+Number(id)+'" data-action="'+action+'">'+label+'</button>'}
 function renderExtras(){
@@ -594,9 +613,9 @@ function renderExtras(){
  renderWordUX(cards);
  renderReviewUX(reviews);
  $('examList').innerHTML=exams.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(x=>'<div class="item"><b>'+esc(x.name)+'</b><div>'+esc(x.date)+' · '+(diffDays(x.date)<0?'終了':diffDays(x.date)===0?'今日':'あと '+diffDays(x.date)+'日')+'</div>'+actionButton('stExams',x.id,'delete','削除')+'</div>').join('')||'<p class="empty">入試・模試の日程を追加してください。</p>';
- renderFlash();renderCoach();paintTimer();
+ renderFlash();renderCoach();paintTimer();renderStudyPet();
 }
-for(const id of ['taskList','todayTaskList','wordList','reviewList','examList'])$(id).addEventListener('click',e=>{const b=e.target.closest('button[data-extra]');if(!b||!extraKeys.includes(b.dataset.extra))return;const k=b.dataset.extra,id=Number(b.dataset.id);if(k==='stTasks'&&b.dataset.action==='start')return startTaskTimer(id);if(k==='stTasks'&&b.dataset.action==='edit')return editPlanTask(id);if(b.dataset.action==='delete'){localDelete(k,id);if(k==='stTasks'&&editingTaskId===id&&!load(k).some(x=>x.id===id))taskFormReset()}else localChange(k,id,x=>{if(b.dataset.action==='toggle')x.done=!x.done;else if(k==='stReviews'&&b.dataset.action==='again'){x.reviewLevel=0;x.due=dayOffset(1);x.done=false}else if(k==='stReviews'&&b.dataset.action==='good'){x.reviewLevel=Math.min(4,(x.reviewLevel||0)+1);x.due=dayOffset([1,3,7,14,30][x.reviewLevel]);x.done=false}})});
+for(const id of ['taskList','todayTaskList','wordList','reviewList','examList'])$(id).addEventListener('click',e=>{const b=e.target.closest('button[data-extra]');if(!b||!extraKeys.includes(b.dataset.extra))return;const k=b.dataset.extra,id=Number(b.dataset.id);if(k==='stTasks'&&b.dataset.action==='start')return startTaskTimer(id);if(k==='stTasks'&&b.dataset.action==='edit')return editPlanTask(id);if(b.dataset.action==='delete'){localDelete(k,id);if(k==='stTasks'&&editingTaskId===id&&!load(k).some(x=>x.id===id))taskFormReset()}else localChange(k,id,x=>{if(b.dataset.action==='toggle'){x.done=!x.done;if(x.done&&(k==='stTasks'||k==='stReviews'))studyPetActivity()}else if(k==='stReviews'&&b.dataset.action==='again'){studyPetActivity();x.reviewLevel=0;x.due=dayOffset(1);x.done=false}else if(k==='stReviews'&&b.dataset.action==='good'){studyPetActivity();x.reviewLevel=Math.min(4,(x.reviewLevel||0)+1);x.due=dayOffset([1,3,7,14,30][x.reviewLevel]);x.done=false}})});
 $('legacyHint').onclick=()=>document.querySelector('[data-tab="backup"]').click();$('jumpExam').onclick=()=>document.querySelector('[data-tab="goal"]').click();$('jumpPlan').onclick=()=>document.querySelector('[data-tab="plan"]').click();$('jumpReview').onclick=()=>document.querySelector('[data-tab="review"]').click();
 function renderMockGraph(){
  const rows=mocks.slice().sort((a,b)=>a.date.localeCompare(b.date)).slice(-12);
